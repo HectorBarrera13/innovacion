@@ -16,3 +16,6 @@ kits/
 # (docs/instrumento-encuesta.md); las respuestas individuales no.
 Formulario*.csv
 *.xlsx
+
+# Generado por npm run pdf
+build/

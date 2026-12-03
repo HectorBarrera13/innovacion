@@ -8,7 +8,8 @@
     "start": "python3 -m http.server 8080",
     "test": "node --test",
     "enlaces": "npx -y linkinator index.html --recurse --skip \"^https?://\"",
-    "marcado": "npx -y html-validate index.html"
+    "marcado": "npx -y html-validate index.html",
+    "pdf": "node scripts/propuesta-a-html.mjs"
   },
   "license": "SEE-TERMS-IN-README"
 }

@@ -346,7 +346,7 @@ function v7() {
       <button class="btn chip-btn icon-btn" data-go="#/v6" aria-label="Catálogo de cultivos">${icon("book", 19)}</button>
     </div>
     <div class="warn-card">${icon("sun", 17)} <strong>${esc(RF_DATA.clima.consejo)}</strong> — hoy ${RF_DATA.clima.temp} °C.</div>
-    ${S.offline ? `<div class="error-card" role="alert">${icon("wifi-off", 17)} Estás sin conexión. Tus tareas se guardan en el teléfono y se sincronizan al volver.</div>` : ""}
+    ${S.offline ? `<div class="error-card" role="alert">${icon("wifi-off", 17)} Estás sin conexión. La aplicación sigue abierta y puedes medir y diagnosticar; la persistencia local se activa en el siguiente hito del prototipo.</div>` : ""}
     ${done ? `<div class="info-card">${icon("sparkles", 17)} <strong>¡Todo listo por hoy!</strong> Tu lechuga te lo agradece. Mañana: revisar nivel de agua otra vez.</div>` : ""}
     <h3 class="sub">Tareas de hoy (${S.tareas.filter(t => t.hecha).length}/${S.tareas.length})</h3>
     ${S.tareas.map(t => `<div class="tarea ${t.hecha ? "hecha" : ""}">

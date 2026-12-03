@@ -144,7 +144,7 @@ La innovación no es la hidroponía: es **obligar a la técnica a pasar por el f
 6. **Kit híbrido, no máquina.** Se imprime en 3D solo donde la impresión aporta funcionalidad —canastillas, tapas, colectores, collarines— sobre botes de purificadora, PVC de obra y cubos reciclados: 2–3× más barato que un kit importado, grado alimenticio exigido únicamente donde toca solución, y piezas individuales (no conjuntos obvios) protegibles como Diseño Industrial.
 7. **Activo de datos regional.** Perfiles de agua por zona, ventanas de siembra del calendario sureño, matriz cultivo×técnica calibrada y árbol de síntomas de agua dura: información que no existe en ninguna app genérica en español y que se realimenta medición a medición.
 
-**Nivel de madurez tecnológica.** Siguiendo la escala de niveles de readiness tecnológico: **TRL 4** en el núcleo (el motor de decisión y el árbol de diagnóstico están especificados y validados en entorno de laboratorio con 16 casos de prueba; la interfaz corre como prototipo navegable) y **TRL 3** en las dos capacidades dependientes de terceros: el diagnóstico por imagen y los perfiles de agua finos por zona. El diseño reduce esa exposición deliberadamente: la aplicación funciona sin foto y con el usuario midiendo su propia agua.
+**Nivel de madurez tecnológica.** Siguiendo la escala de niveles de readiness tecnológico: **TRL 4** en el núcleo —el motor de decisión y el árbol de diagnóstico están especificados por fases, con 16 casos de prueba definidos y recorridos manualmente, y la interfaz corre como prototipo navegable— y **TRL 3** en las dos capacidades dependientes de terceros: el diagnóstico por imagen y los perfiles de agua finos por zona. El diseño reduce esa exposición deliberadamente: la aplicación funciona sin foto y con el usuario midiendo su propia agua.
 
 **Vinculación con propiedad industrial.** La tabla completa está en el Anexo A.3: derechos de autor del código y la documentación (INDAUTOR, inmediato); marca en Clases 09 y 42 (búsqueda de disponibilidad en SASI como prerrequisito); Diseño Industrial por pieza impresa clave, condicionado a pedido real; modelo de utilidad descartado por ahora; y **secreto industrial sobre ponderaciones, matriz y árbol de causas** — el contenido que constituye la ventaja real y que no se publica.
 
@@ -198,21 +198,27 @@ flowchart TB
 
 - **Roles.** Product owner (producto y comunicación), Scrum master implícito en el PO, un responsable por módulo de arquitectura y un rol de apoyo cruzado; bitácora individual por integrante como evidencia de contribución (§7).
 - **Ceremonias.** Planeación al inicio del sprint con definición de *hecho* (*definition of done*) por historia; reunión diaria de 10 minutos; revisión al cierre con demostración grabada; retrospectiva con acciones.
-- **Control de versiones y calidad.** Ramas por rama de trabajo y *pull request* obligatorio con revisión entre integrantes antes de fusionar a `main`; **integración continua en GitHub Actions** con tres tuberías (§3.6); el prototipo se publica automáticamente a GitHub Pages en cada fusión, de modo que siempre existe una URL demostrable.
+- **Control de versiones y calidad.** Ramas por rama de trabajo y *pull request* obligatorio con revisión entre integrantes antes de fusionar a `main`; **integración continua en GitHub Actions** con tres trabajos —contratos de contenido y enlaces, accesibilidad, y publicación— descritos en §3.6; el prototipo se publica automáticamente a GitHub Pages en cada fusión a `main`, de modo que siempre existe una URL demostrable.
 - **Registro de evidencia.** Cada sprint cierra con un hito verificable: especificación, vistas funcionales, casos de prueba en verde o kit modelado. El histórico de commits y las ejecuciones de CI quedan públicos en el repositorio como evidencia de proceso.
 
 ### 3.6 Calidad, accesibilidad y seguridad
 
-| Práctica | Herramienta | Evidencia en CI |
+| Práctica | Herramienta | Estado en el repositorio |
 |---|---|---|
-| Validación de marcación y de enlaces rotos | `html-validate`, `linkinator` | Job `calidad` en cada *pull request* |
-| Accesibilidad WCAG 2.1 AA | `axe-core` sobre las vistas | Job de accesibilidad; además el semáforo de estados se valida con **patrón triple color + texto + ícono**, no solo color |
-| Pruebas del motor de decisión | `Vitest` sobre los 16 casos de prueba del algoritmo (A1–C3 de selección, D1–D4 de diagnóstico) | Job `pruebas`; las reglas de negocio no dependen de la interfaz para verificarse |
-| Pruebas de flujo de usuario | `Playwright` sobre los flujos A, B, C y D | Job de humo |
-| Desempeño y modo sin conexión | Lighthouse CI (presupuestos de rendimiento y PWA) | Job `pwa` |
-| Privacidad por diseño | Minimización (perfil, zona, agua), aviso de privacidad en V1 con consentimiento explícito, LFPDPPP | Revisada en la definición de hecho de las vistas de captura |
-| Seguridad | HTTPS obligatorio, sin almacenamiento de credenciales en el cliente, límite de cuota por usuario en el servicio de visión | Revisión en *pull request* |
-| Nota de contención agronómica | Todo diagnóstico y toda recomendación de nutrientes muestra el aviso "orienta, no reemplaza a una persona experta" | Criterio de aceptación de las vistas V5, V9 y V11 |
+| Contratos del contenido calibrado (catálogo, zonas, rangos del semáforo, árbol de diagnóstico) | `node:test` sobre `js/data.js` — 10 pruebas | ✅ corriendo en CI (`calidad › dominio`) |
+| Integridad de enlaces internos y del *app shell* cacheado | `node:test` contrastando contra el índice de git | ✅ corriendo en CI |
+| Validación de marcado y de enlaces del sitio | `html-validate`, `linkinator` | ✅ corriendo en CI |
+| Accesibilidad: contraste AA calculado sobre la paleta, semáforo con patrón triple, `aria-label` en controles de ícono, zoom no bloqueado, regiones semánticas | `node:test` (`tests/accesibilidad.test.mjs`) | ✅ corriendo en CI (`calidad › accesibilidad`) |
+| Escaneo automatizado con `axe-core` sobre las vistas renderizadas | `pa11y-ci` o `@axe-core/playwright` | 🔜 Sprint 3 (complementa, no reemplaza la autoevaluación documentada) |
+| Casos de prueba del algoritmo (A1–C3 de selección, D1–D4 de diagnóstico) ejecutados sobre el dominio | Vitest sobre el módulo de reglas | 🔜 Sprint 3, cuando el motor se extraiga de la vista |
+| Pruebas de flujo de usuario (Flujos A, B, C y D) | Playwright | 🔜 Sprint 3 |
+| Presupuestos de desempeño y de PWA (modo sin conexión medido) | Lighthouse CI | 🔜 Sprint 4 |
+| Privacidad por diseño | Minimización (perfil, zona, agua), aviso en V1 con consentimiento, LFPDPPP | Criterio de aceptación de las vistas de captura |
+| Seguridad | HTTPS obligatorio, sin credenciales en el cliente, cuota por usuario en el servicio de visión | Revisión en *pull request* |
+| Nota de contención agronómica | Aviso "orienta, no reemplaza a una persona experta" en diagnóstico y nutrientes | Criterio de aceptación de V5, V9 y V11 |
+
+La columna ✅ es verificable en las ejecuciones de Actions del repositorio. La columna 🔜 es
+compromiso de ingeniería del siguiente sprint, no evidencia actual.
 
 ---
 
@@ -260,7 +266,9 @@ Infraestructura sin costo para el alcance actual: GitHub Pages para el cliente, 
 
 ### 4.5 Plan de verificación
 
-El algoritmo ya está descrito como 16 casos de prueba con entrada y salida esperadas. Se ejecutan como suite automatizada en CI: 12 casos de selección (incluyendo el empate, la relajación de filtros, la mezcla imposible de cultivos y los tres escenarios de agua estacional) y 4 de diagnóstico (clorosis férrica con agua dura **contra su control con agua blanda**, pudrición con temperatura registrada, salida de confianza baja sin invención de causa y modulación del tiempo). A ello se suman pruebas de flujo de usuario, accesibilidad y un recorrido de verificación manual del modo sin conexión (corte de red en V7 y V10, que son las vistas donde la promesa offline se juega).
+El algoritmo ya está descrito como 16 casos de prueba con entrada y salida esperadas: 12 de selección (incluyendo el empate, la relajación de filtros, la mezcla imposible de cultivos y los tres escenarios de agua estacional) y 4 de diagnóstico (clorosis férrica con agua dura **contra su control con agua blanda**, pudrición con temperatura registrada, salida de confianza baja sin invención de causa y modulación del tiempo). Mientras el motor vive dentro de la vista, esos casos son especificación de diseño; en cuanto se extraigan a un módulo de dominio independiente —Sprint 3— se ejecutan como suite automatizada en CI.
+
+Lo que **ya** se verifica hoy en cada *pull request* es la base sobre la que el motor decide: **21 pruebas** en total —10 de contrato del contenido calibrado (catálogo de cultivos, perfiles de agua por zona con su coherencia sarro↔dureza, bandas ordenadas del semáforo, claves del árbol de diagnóstico, existencia de una salida de confianza baja), 4 de integridad del repositorio y del *app shell* cacheado, y 7 de accesibilidad, incluido el cálculo del ratio de contraste de la paleta y la verificación de que ningún estado se comunica solo con color— más la validación de marcado y de enlaces del sitio. A ello se suma el recorrido manual del modo sin conexión en V7 y V10, que es donde la promesa offline se juega.
 
 ---
 
@@ -288,7 +296,7 @@ Las cifras de la interfaz (kg, litros, km) son datos ilustrativos del prototipo.
 | **Económica** | Costo llave en mano del kit híbrido | $500–650 (DWC) · $300–500 (sub) | Cotización local del BOM, pendiente de firma |
 | **Económica** | Ingreso recurrente por hogar premium | $39 MXN/mes · conversión objetivo 15 % | Suscripción |
 | **Técnica** | Diagnóstico coincidente con criterio experto | ≥ 70 % en los casos con confianza alta o media | Comparación ciega con revisión de especialista |
-| **Técnica** | Casos de prueba del algoritmo en verde | 16/16 en CI | GitHub Actions |
+| **Técnica** | Pruebas de contrato del contenido y de accesibilidad en verde | 21/21 en cada *pull request* | GitHub Actions (`calidad`) |
 
 La contribución social más relevante no aparece en estos indicadores: es la **transferencia de criterio**. Como la app explica el porqué de cada decisión en tres niveles, un usuario que abandona Raíz Fresca conserva la capacidad de diagnosticar su agua y su calor; el objetivo educativo es medible con una prueba corta de comprensión al cierre del piloto.
 
