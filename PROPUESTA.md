@@ -354,7 +354,7 @@ Prototipo navegable de V1 a V11 con los cuatro flujos, motor de decisión especi
 
 | Periodo | Sprint | Entregables verificables |
 |---|---|---|
-| 20–29 nov | **S1 · Descubrimiento y definición** | Diseño de la convocatoria, cuestionario y aplicación a 39 personas, tres causas raíz, buyer persona, especificación de interfaz V1–V16, sistema visual |
+| 20–29 nov | **S1 · Descubrimiento y definición** | Desglose de la convocatoria y de los criterios de evaluación, cuestionario y aplicación a 39 personas, tres causas raíz, buyer persona, especificación de interfaz V1–V16, sistema visual |
 | 30 nov–3 dic | **S2 · Ingeniería del producto** | Prototipo navegable V1–V11, especificación del algoritmo (entradas, filtros, pesos, veredicto, generador de razones, tratamiento del agua), catálogo de cultivos, especificación del motor de diagnóstico, tres kits modelados con STL/STEP, anexo de propiedad industrial, repositorio y integración continua |
 | 4 dic | **Entrega** | Propuesta escrita en PDF |
 | 5–6 dic | — | Video pitch (3 minutos) |
