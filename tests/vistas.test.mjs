@@ -158,6 +158,28 @@ test("las acciones del wizard avanzan y retroceden sin dejar pasos fantasma", ()
   assert.equal(app.S.w.paso, 1, "en el primer paso no se sale del wizard");
 });
 
+test("ninguna vista imprime undefined o NaN, en los dos estados de la demo y sin conexión", () => {
+  for (const demo of ["activo", "nuevo"]) {
+    const app = entorno();
+    app.S.demo = demo;
+    if (demo === "activo") wizard(app);
+    app.S.offline = true;
+    const variantes = {
+      v6: [[], ["lechuga"], ["espinaca"], ["inexistente"]],
+      v9: [[], ["0"], ["3"], ["6"]],
+      v12: [["cam"], ["borrosa"], ["resultado"]]
+    };
+    for (const [nombre, fn] of Object.entries(app.RUTAS)) {
+      for (const p of (variantes[nombre] || [[]])) {
+        const html = fn(p);
+        assert.ok(html && html.length > 40, `${nombre}/${p.join("/")} (${demo}) quedó vacía`);
+        assert.ok(!/>undefined|NaN|\[object Object\]/.test(html),
+          `${nombre}/${p.join("/")} en modo ${demo} imprimió un valor roto`);
+      }
+    }
+  }
+});
+
 test("el modo B entrega cultivos como salida, no como requisito", () => {
   const app = entorno();
   wizard(app, { modo: "B", cultivos: [], lugar: "azotea", area: "2", presupuesto: "p3", dedicacion: "baja" });

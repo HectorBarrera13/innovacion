@@ -316,7 +316,7 @@ Equipo de 6 · Licenciatura en Ingeniería de Software, Facultad de Matemáticas
 <tr>
 <td><strong>Probar</strong></td>
 <td>Recorrido de los cuatro flujos y de los casos de prueba del algoritmo, ahora automatizados; prueba con usuarios y validación agronómica previstas en el piloto (§5.2)</td>
-<td>Plan de verificación (§4.5) y 52 pruebas en CI</td>
+<td>Plan de verificación (§4.5) y 53 pruebas en CI</td>
 </tr>
 </tbody></table>
 <h3>3.3 Innovación tecnológica</h3>
@@ -436,12 +436,12 @@ Equipo de 6 · Licenciatura en Ingeniería de Software, Facultad de Matemáticas
 </thead>
 <tbody><tr>
 <td><strong>Casos de prueba del algoritmo</strong> (A1–C3 de selección y D1–D4 de diagnóstico, con el control &quot;misma agua, otro mes&quot; y el control &quot;agua blanda → otra causa&quot;)</td>
-<td><code>node:test</code> sobre <code>js/motor.js</code> — 18 pruebas</td>
+<td><code>node:test</code> sobre <code>js/motor.js</code> — 19 pruebas</td>
 <td>✅ corriendo en CI (<code>calidad › dominio</code>)</td>
 </tr>
 <tr>
 <td>Contratos del contenido calibrado (16 cultivos con categoría, ventana y matriz; 4 técnicas con perfil completo; pesos que suman 1; tratamientos con su letra chica)</td>
-<td><code>node:test</code> sobre <code>js/data.js</code> — 13 pruebas</td>
+<td><code>node:test</code> sobre <code>js/data.js</code> — 12 pruebas</td>
 <td>✅ corriendo en CI</td>
 </tr>
 <tr>
@@ -456,7 +456,7 @@ Equipo de 6 · Licenciatura en Ingeniería de Software, Facultad de Matemáticas
 </tr>
 <tr>
 <td>Humo de vistas: las 17 rutas renderizan sin error y el veredicto muestra los tres niveles</td>
-<td><code>node:test</code> con DOM mínimo — 10 pruebas</td>
+<td><code>node:test</code> con DOM mínimo — 11 pruebas</td>
 <td>✅ corriendo en CI</td>
 </tr>
 <tr>
@@ -500,7 +500,7 @@ Equipo de 6 · Licenciatura en Ingeniería de Software, Facultad de Matemáticas
 <td>Criterio de aceptación de V5, V9 y V11</td>
 </tr>
 </tbody></table>
-<p><strong>Total: 52 pruebas en verde en cada <em>pull request</em></strong> (ver pestaña Actions del repositorio).
+<p><strong>Total: 53 pruebas en verde en cada <em>pull request</em></strong> (ver pestaña Actions del repositorio).
 La columna ✅ es verificable en las ejecuciones; 🔜 y 🔴 son compromiso de ingeniería y declaración de límite, no evidencia actual.</p>
 <hr>
 <h2>4. Análisis de factibilidad técnica</h2>
@@ -630,7 +630,7 @@ La columna ✅ es verificable en las ejecuciones; 🔜 y 🔴 son compromiso de 
 <p>Infraestructura sin costo para el alcance actual: GitHub Pages para el cliente, un contenedor pequeño y PostgreSQL administrado en nivel gratuito para el piloto, y consumo por llamada del servicio de visión limitado por cuota. El recurso dominante es el tiempo del equipo y la validación con una persona especialista en agronomía, que se prevé obtenga por vía institucional (UADY, CICIMEX o programa municipal), no por contratación.</p>
 <h3>4.5 Plan de verificación</h3>
 <p>El algoritmo ya está descrito como 16 casos de prueba con entrada y salida esperadas: 12 de selección (incluyendo el empate, la relajación de filtros, la mezcla imposible de cultivos y los tres escenarios de agua estacional) y 4 de diagnóstico (clorosis férrica con agua dura <strong>contra su control con agua blanda</strong>, pudrición con temperatura registrada, salida de confianza baja sin invención de causa y modulación del tiempo). El motor vive hoy en <code>js/motor.js</code>, separado de la vista, de modo que esos casos ya se ejecutan sin navegador; al migrar a TypeScript se conservan como suite de regresión del dominio.</p>
-<p>Lo que <strong>ya</strong> se verifica hoy en cada <em>pull request</em> son <strong>52 pruebas</strong> en total, además de <code>html-validate</code> y <code>linkinator</code> sobre el sitio: <strong>18</strong> del algoritmo (cubren los 16 casos de la especificación), <strong>13</strong> de contrato del contenido calibrado (catálogo, perfiles de agua con su coherencia sarro↔dureza, bandas ordenadas del semáforo, pesos que suman uno, letra chica de cada tratamiento), <strong>10</strong> de humo de vistas (las 17 rutas renderizan y el veredicto entrega los tres niveles), <strong>7</strong> de accesibilidad —incluido el cálculo del ratio de contraste de la paleta y la verificación de que ningún estado se comunica solo con color— y <strong>4</strong> de integridad del repositorio y del <em>app shell</em> cacheado. A ello se suma el recorrido manual del modo sin conexión en V7 y V10, que es donde la promesa offline se juega.</p>
+<p>Lo que <strong>ya</strong> se verifica hoy en cada <em>pull request</em> son <strong>53 pruebas</strong> en total, además de <code>html-validate</code> y <code>linkinator</code> sobre el sitio: <strong>19</strong> del algoritmo (cubren los 16 casos de la especificación), <strong>12</strong> de contrato del contenido calibrado (catálogo, perfiles de agua con su coherencia sarro↔dureza, bandas ordenadas del semáforo, pesos que suman uno, letra chica de cada tratamiento), <strong>11</strong> de humo de vistas (las 17 rutas renderizan y el veredicto entrega los tres niveles), <strong>7</strong> de accesibilidad —incluido el cálculo del ratio de contraste de la paleta y la verificación de que ningún estado se comunica solo con color— y <strong>4</strong> de integridad del repositorio y del <em>app shell</em> cacheado. A ello se suma el recorrido manual del modo sin conexión en V7 y V10, que es donde la promesa offline se juega.</p>
 <hr>
 <h2>5. Impacto sostenible y mercado</h2>
 <h3>5.1 Validación con usuarios</h3>
@@ -701,7 +701,7 @@ La columna ✅ es verificable en las ejecuciones; 🔜 y 🔴 son compromiso de 
 <tr>
 <td><strong>Técnica</strong></td>
 <td>Suite de algoritmo, contenido y accesibilidad en verde</td>
-<td>52/52 en cada <em>pull request</em></td>
+<td>53/53 en cada <em>pull request</em></td>
 <td>GitHub Actions (<code>calidad</code>)</td>
 </tr>
 </tbody></table>
@@ -828,7 +828,7 @@ La columna ✅ es verificable en las ejecuciones; 🔜 y 🔴 son compromiso de 
 <tr>
 <td>30 nov–3 dic</td>
 <td><strong>S2 · Ingeniería del producto</strong></td>
-<td>Prototipo navegable V1–V11 + home de cultivos V17, <strong>motor de decisión implementado</strong> (<code>js/motor.js</code>) con agua estacional y diagnóstico por contexto, catálogo de 16 cultivos de demostración, tres kits modelados con STL/STEP, anexo de propiedad industrial, repositorio con integración continua (52 pruebas) y publicación en Pages</td>
+<td>Prototipo navegable V1–V11 + home de cultivos V17, <strong>motor de decisión implementado</strong> (<code>js/motor.js</code>) con agua estacional y diagnóstico por contexto, catálogo de 16 cultivos de demostración, tres kits modelados con STL/STEP, anexo de propiedad industrial, repositorio con integración continua (53 pruebas) y publicación en Pages</td>
 </tr>
 <tr>
 <td>4 dic</td>

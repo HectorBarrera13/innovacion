@@ -132,7 +132,7 @@ Cuatro flujos end-to-end recorren la app: **A** primer uso (registro → agua �
 | **Definir** | Tres causas raíz (§2.2) y un buyer persona compuesto —"Daniela", 29 años, departamento con balcón de 1 m², quiere lechuga, cilantro y chile, no tiene tiempo ni conocimiento— | `especificacion-de-la-interfaz` §6; nota: el perfil es compuesto y no corresponde a una persona real |
 | **Idear** | Sesiones de lluvia de ideas; descarte explícito de alternativas: catálogo de plantas sin acompañamiento, app con sensores IoT, marketplace de insumos | Actas de sesión y decisión de alcance registrada |
 | **Prototipar** | Especificación de 16 vistas con estados vacíos, de error, sin conexión y de confianza baja; sistema visual completo; prototipo navegable en PWA estática | Vistas V1–V11 y V17 funcionales, con el motor de decisión implementado en `js/motor.js` sobre datos ilustrativos |
-| **Probar** | Recorrido de los cuatro flujos y de los casos de prueba del algoritmo, ahora automatizados; prueba con usuarios y validación agronómica previstas en el piloto (§5.2) | Plan de verificación (§4.5) y 52 pruebas en CI |
+| **Probar** | Recorrido de los cuatro flujos y de los casos de prueba del algoritmo, ahora automatizados; prueba con usuarios y validación agronómica previstas en el piloto (§5.2) | Plan de verificación (§4.5) y 53 pruebas en CI |
 
 ### 3.3 Innovación tecnológica
 
@@ -207,11 +207,11 @@ flowchart TB
 
 | Práctica | Herramienta | Estado en el repositorio |
 |---|---|---|
-| **Casos de prueba del algoritmo** (A1–C3 de selección y D1–D4 de diagnóstico, con el control "misma agua, otro mes" y el control "agua blanda → otra causa") | `node:test` sobre `js/motor.js` — 18 pruebas | ✅ corriendo en CI (`calidad › dominio`) |
-| Contratos del contenido calibrado (16 cultivos con categoría, ventana y matriz; 4 técnicas con perfil completo; pesos que suman 1; tratamientos con su letra chica) | `node:test` sobre `js/data.js` — 13 pruebas | ✅ corriendo en CI |
+| **Casos de prueba del algoritmo** (A1–C3 de selección y D1–D4 de diagnóstico, con el control "misma agua, otro mes" y el control "agua blanda → otra causa") | `node:test` sobre `js/motor.js` — 19 pruebas | ✅ corriendo en CI (`calidad › dominio`) |
+| Contratos del contenido calibrado (16 cultivos con categoría, ventana y matriz; 4 técnicas con perfil completo; pesos que suman 1; tratamientos con su letra chica) | `node:test` sobre `js/data.js` — 12 pruebas | ✅ corriendo en CI |
 | Integridad de enlaces internos y del *app shell* cacheado | `node:test` contrastando contra el índice de git — 4 pruebas | ✅ corriendo en CI |
 | Accesibilidad: contraste AA calculado sobre la paleta, semáforo con patrón triple, `aria-label` en controles de ícono, zoom no bloqueado, regiones semánticas | `node:test` (`tests/accesibilidad.test.mjs`) — 7 pruebas | ✅ corriendo en CI (`calidad › accesibilidad`) |
-| Humo de vistas: las 17 rutas renderizan sin error y el veredicto muestra los tres niveles | `node:test` con DOM mínimo — 10 pruebas | ✅ corriendo en CI |
+| Humo de vistas: las 17 rutas renderizan sin error y el veredicto muestra los tres niveles | `node:test` con DOM mínimo — 11 pruebas | ✅ corriendo en CI |
 | Validación de marcado y de enlaces del sitio | `html-validate`, `linkinator` | ✅ corriendo en CI |
 | Escaneo automatizado con `axe-core` sobre las vistas renderizadas | `pa11y-ci` o `@axe-core/playwright` | 🔜 Sprint 3 (complementa, no reemplaza la autoevaluación documentada) |
 | Pruebas de flujo de usuario (Flujos A, B, C y D) en navegador real | Playwright | 🔜 Sprint 3 |
@@ -221,7 +221,7 @@ flowchart TB
 | Seguridad | HTTPS obligatorio, sin credenciales en el cliente, cuota por usuario en el servicio de visión | Revisión en *pull request* |
 | Nota de contención agronómica | Aviso "orienta, no reemplaza a una persona experta" en diagnóstico y nutrientes | Criterio de aceptación de V5, V9 y V11 |
 
-**Total: 52 pruebas en verde en cada *pull request*** (ver pestaña Actions del repositorio).
+**Total: 53 pruebas en verde en cada *pull request*** (ver pestaña Actions del repositorio).
 La columna ✅ es verificable en las ejecuciones; 🔜 y 🔴 son compromiso de ingeniería y declaración de límite, no evidencia actual.
 
 ---
@@ -272,7 +272,7 @@ Infraestructura sin costo para el alcance actual: GitHub Pages para el cliente, 
 
 El algoritmo ya está descrito como 16 casos de prueba con entrada y salida esperadas: 12 de selección (incluyendo el empate, la relajación de filtros, la mezcla imposible de cultivos y los tres escenarios de agua estacional) y 4 de diagnóstico (clorosis férrica con agua dura **contra su control con agua blanda**, pudrición con temperatura registrada, salida de confianza baja sin invención de causa y modulación del tiempo). El motor vive hoy en `js/motor.js`, separado de la vista, de modo que esos casos ya se ejecutan sin navegador; al migrar a TypeScript se conservan como suite de regresión del dominio.
 
-Lo que **ya** se verifica hoy en cada *pull request* son **52 pruebas** en total, además de `html-validate` y `linkinator` sobre el sitio: **18** del algoritmo (cubren los 16 casos de la especificación), **13** de contrato del contenido calibrado (catálogo, perfiles de agua con su coherencia sarro↔dureza, bandas ordenadas del semáforo, pesos que suman uno, letra chica de cada tratamiento), **10** de humo de vistas (las 17 rutas renderizan y el veredicto entrega los tres niveles), **7** de accesibilidad —incluido el cálculo del ratio de contraste de la paleta y la verificación de que ningún estado se comunica solo con color— y **4** de integridad del repositorio y del *app shell* cacheado. A ello se suma el recorrido manual del modo sin conexión en V7 y V10, que es donde la promesa offline se juega.
+Lo que **ya** se verifica hoy en cada *pull request* son **53 pruebas** en total, además de `html-validate` y `linkinator` sobre el sitio: **19** del algoritmo (cubren los 16 casos de la especificación), **12** de contrato del contenido calibrado (catálogo, perfiles de agua con su coherencia sarro↔dureza, bandas ordenadas del semáforo, pesos que suman uno, letra chica de cada tratamiento), **11** de humo de vistas (las 17 rutas renderizan y el veredicto entrega los tres niveles), **7** de accesibilidad —incluido el cálculo del ratio de contraste de la paleta y la verificación de que ningún estado se comunica solo con color— y **4** de integridad del repositorio y del *app shell* cacheado. A ello se suma el recorrido manual del modo sin conexión en V7 y V10, que es donde la promesa offline se juega.
 
 ---
 
@@ -300,7 +300,7 @@ Las cifras de la interfaz (kg, litros, km) son datos ilustrativos del prototipo.
 | **Económica** | Costo llave en mano del kit híbrido | $500–650 (DWC) · $300–500 (sub) | Cotización local del BOM, pendiente de firma |
 | **Económica** | Ingreso recurrente por hogar premium | $39 MXN/mes · conversión objetivo 15 % | Suscripción |
 | **Técnica** | Diagnóstico coincidente con criterio experto | ≥ 70 % en los casos con confianza alta o media | Comparación ciega con revisión de especialista |
-| **Técnica** | Suite de algoritmo, contenido y accesibilidad en verde | 52/52 en cada *pull request* | GitHub Actions (`calidad`) |
+| **Técnica** | Suite de algoritmo, contenido y accesibilidad en verde | 53/53 en cada *pull request* | GitHub Actions (`calidad`) |
 
 La contribución social más relevante no aparece en estos indicadores: es la **transferencia de criterio**. Como la app explica el porqué de cada decisión en tres niveles, un usuario que abandona Raíz Fresca conserva la capacidad de diagnosticar su agua y su calor; el objetivo educativo es medible con una prueba corta de comprensión al cierre del piloto.
 
@@ -359,7 +359,7 @@ Prototipo navegable de V1 a V11 más la home de cultivos (V17), con los cuatro f
 | Periodo | Sprint | Entregables verificables |
 |---|---|---|
 | 20–29 nov | **S1 · Descubrimiento y definición** | Desglose de la convocatoria y de los criterios de evaluación, cuestionario y aplicación a 39 personas, tres causas raíz, buyer persona, especificación de interfaz V1–V16, sistema visual |
-| 30 nov–3 dic | **S2 · Ingeniería del producto** | Prototipo navegable V1–V11 + home de cultivos V17, **motor de decisión implementado** (`js/motor.js`) con agua estacional y diagnóstico por contexto, catálogo de 16 cultivos de demostración, tres kits modelados con STL/STEP, anexo de propiedad industrial, repositorio con integración continua (52 pruebas) y publicación en Pages |
+| 30 nov–3 dic | **S2 · Ingeniería del producto** | Prototipo navegable V1–V11 + home de cultivos V17, **motor de decisión implementado** (`js/motor.js`) con agua estacional y diagnóstico por contexto, catálogo de 16 cultivos de demostración, tres kits modelados con STL/STEP, anexo de propiedad industrial, repositorio con integración continua (53 pruebas) y publicación en Pages |
 | 4 dic | **Entrega** | Propuesta escrita en PDF |
 | 5–6 dic | — | Video pitch (3 minutos) |
 | 7 dic | — | Presentación oral de 15 minutos con demostración del prototipo en línea |

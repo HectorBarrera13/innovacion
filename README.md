@@ -42,7 +42,7 @@ npx -y html-validate index.html    # marcado
 | Contenido del prototipo: 4 técnicas, catálogo de 16 cultivos, 6 zonas con su perfil de agua, fuentes y tratamientos | `js/data.js` |
 | Flujos A (primer uso), B (día a día), C (algo va mal), D (cosecha) y la home de cultivos | `js/app.js` |
 | Semáforo accesible con patrón triple (color + texto + ícono) | `js/app.js` y `css/styles.css` |
-| 52 pruebas: casos del algoritmo (A1–D4), contratos de contenido, enlaces, accesibilidad y humo de vistas | `tests/` |
+| 53 pruebas: casos del algoritmo (A1–D4), contratos de contenido, enlaces, accesibilidad y humo de vistas | `tests/` |
 | Integración continua y publicación del prototipo | `.github/workflows/` |
 | Propuesta técnica y de negocio completa | `PROPUESTA.md` |
 
