@@ -406,6 +406,37 @@ input[type="range"] { width: 100%; accent-color: var(--verde); }
   .toast { left: 50%; }
 }
 
+/* ---------- V17 · home de cultivos y veredicto en 3 niveles ---------- */
+.chip-fila { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+.grid-cultivos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 14px 0 18px; }
+.tarjeta-cultivo {
+  display: flex; flex-direction: column; gap: 3px;
+  background: var(--blanco); border: 1px solid var(--beige); border-radius: var(--radio);
+  padding: 14px 12px; color: var(--texto); text-decoration: none;
+  box-shadow: var(--sombra);
+}
+.tarjeta-cultivo:hover, .tarjeta-cultivo:focus-visible { border-color: var(--verde); }
+.tarjeta-cultivo .emoji { font-size: 30px; line-height: 1; }
+.tarjeta-cultivo strong { font-family: "Space Grotesk", sans-serif; font-size: 15px; }
+.linea-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+button.chip.cultivo-chip { cursor: pointer; }
+
+.franja {
+  display: flex; gap: 9px; align-items: flex-start;
+  background: var(--verde-suave); border-left: 3px solid var(--verde);
+  padding: 12px 14px; border-radius: 10px; margin: 2px 0 16px;
+  color: var(--texto); font-weight: 500; line-height: 1.45;
+}
+.card.plana.apagada { background: #F2EFE6; }
+.apagada .card-titulo { opacity: .9; }
+
+/* texto de estado: nunca color como única señal */
+.ok { color: var(--verde); font-weight: 600; }
+.dorado { color: #8A6114; font-weight: 600; }
+.fuera { color: var(--fuera); font-weight: 600; }
+
+@media (max-width: 360px) { .grid-cultivos { grid-template-columns: 1fr; } }
+
 /* ---------- Accesibilidad ---------- */
 :focus-visible { outline: 3px solid var(--dorado); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

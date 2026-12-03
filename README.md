@@ -10,7 +10,7 @@ cada casa, acompaña el cuidado diario y diagnostica problemas sin sensores.
 | | |
 |---|---|
 | 🌐 **Prototipo navegable** | <https://hectorbarrera13.github.io/innovacion/> |
-| 📄 **Propuesta escrita** | [`PROPUESTA.md`](PROPUESTA.md) |
+| 📄 **Propuesta escrita** | [`PROPUESTA.md`](PROPUESTA.md) · [versión imprimible](https://hectorbarrera13.github.io/innovacion/propuesta.html) (Cmd+P → Guardar como PDF) |
 | 💡 **La innovación en una página** | [`docs/la_innovacion.md`](docs/la_innovacion.md) |
 | 📊 **Encuesta (n = 39) e instrumento** | [`docs/instrumento-encuesta.md`](docs/instrumento-encuesta.md) |
 | ⚙️ **Integración continua** | [Actions](https://github.com/HectorBarrera13/innovacion/actions) |
@@ -37,18 +37,24 @@ npx -y html-validate index.html    # marcado
 
 | Elemento | Dónde |
 |---|---|
-| Prototipo navegable: vistas V1–V11 funcionales y maquetas V12–V15 | `index.html`, `js/`, `css/` |
-| Datos de ejemplo del prototipo, centralizados | `js/data.js` |
-| Flujo A (primer uso), B (día a día), C (algo va mal), D (cosecha) | `js/app.js` |
+| Prototipo navegable: V1–V11 y V17 funcionales, maquetas V12–V15 | `index.html`, `js/`, `css/` |
+| **Motor de decisión**: filtros duros → puntuación → veredicto en 3 niveles con razones generadas, agua como variable estacional y diagnóstico con contexto | `js/motor.js` · *valores ilustrativos de demostración* |
+| Contenido del prototipo: 4 técnicas, catálogo de 16 cultivos, 6 zonas con su perfil de agua, fuentes y tratamientos | `js/data.js` |
+| Flujos A (primer uso), B (día a día), C (algo va mal), D (cosecha) y la home de cultivos | `js/app.js` |
 | Semáforo accesible con patrón triple (color + texto + ícono) | `js/app.js` y `css/styles.css` |
-| Pruebas de contrato del contenido, de enlaces y de accesibilidad | `tests/` |
-| Tuberías de integración continua y publicación del prototipo | `.github/workflows/` |
+| 52 pruebas: casos del algoritmo (A1–D4), contratos de contenido, enlaces, accesibilidad y humo de vistas | `tests/` |
+| Integración continua y publicación del prototipo | `.github/workflows/` |
 | Propuesta técnica y de negocio completa | `PROPUESTA.md` |
 
 **Los datos que se muestran son ilustrativos.** El perfil de usuario, las mediciones,
 los costos y las cifras de impacto corresponden al caso de ejemplo de la especificación
 de interfaz (Mérida, balcón de 1 m², día 12, pH 7.2) y sirven para demostrar los flujos,
-no como resultados medidos.
+no como resultados medidos. Igual que las **ponderaciones**: `js/motor.js` usa pesos
+redondeados de demostración — la calibración regional validada es acervo interno.
+
+Para ver el algoritmo trabajando: `#/v3` (puerta de modo, altura libre y dedicación) →
+`#/v4` → cambia el mes entre **abril** y **julio** con agua de cisterna: la torre
+descartada en abril sube a la recomendación en julio.
 
 ## Qué no está publicado aquí, y por qué
 

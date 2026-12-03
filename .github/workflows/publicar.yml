@@ -25,6 +25,7 @@ jobs:
           mkdir -p _site
           cp index.html manifest.webmanifest sw.js _site/
           cp -r css js icons _site/
+          cp build/propuesta.html _site/propuesta.html
           node --test tests/enlaces.test.mjs
       - uses: actions/upload-pages-artifact@v3
         with:

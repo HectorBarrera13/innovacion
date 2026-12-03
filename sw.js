@@ -1,11 +1,12 @@
 /* Raíz Fresca · Service worker mínimo: caché app-shell para demo sin conexión */
-const CACHE = "raizfresca-v2";
+const CACHE = "raizfresca-v3";
 const ARCHIVO = [
   "./",
   "index.html",
   "css/styles.css",
   "js/icons.js",
   "js/data.js",
+  "js/motor.js",
   "js/app.js",
   "manifest.webmanifest",
   "icons/icon.svg"

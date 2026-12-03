@@ -89,42 +89,222 @@ const RF_DATA = {
     seguridad: "Usa guantes al manejar reductor de pH y mantén todo lejos de niños y mascotas."
   },
 
-  /* Catálogo de cultivos (V6) */
+  /* Catálogo (V6 y home V17).
+     VALORES ILUSTRATIVOS de demostración: el catálogo calibrado completo
+     (22 entradas con matriz y ventanas validadas) vive en el acervo interno.
+     categoria: hoja | hierba | fruto_ligero | fruto_pesado | raiz | lenoso
+     meses: ventana de siembra en el calendario sureño (1 = enero) o "todo"
+     compat: compatibilidad con cada técnica (1 = óptima · 0.5 = con condiciones · 0 = no) */
   cultivos: [
-    { id: "lechuga",  nombre: "Lechuga",  emoji: "🥬", ciclo: "35–45 días", luz: "4–6 h", temp: "18–27 °C", dificultad: "Fácil",
+    { id: "lechuga", nombre: "Lechuga", emoji: "🥬", categoria: "hoja", ciclo: "35–45 días", luz: "4–6 h",
+      temp: "18–27 °C", dificultad: "Fácil", tolerancia_calor: "media", meses: [11, 12, 1, 2],
+      compat: { dwc: 1, nft: 1, torre: 0.5, sub: 0.5 },
       sureste: "En el sureste: siembra en temporada fresca o da sombra de 12 a 15 h. El calor acelera que amargue.",
       idoneidad: "Buena con sombra", apto: true },
-    { id: "cilantro", nombre: "Cilantro", emoji: "🌿", ciclo: "30–40 días", luz: "4–6 h", temp: "17–28 °C", dificultad: "Fácil",
+    { id: "cilantro", nombre: "Cilantro", emoji: "🌿", categoria: "hierba", ciclo: "30–40 días", luz: "4–6 h",
+      temp: "17–28 °C", dificultad: "Fácil", tolerancia_calor: "media", meses: [10, 11, 12, 1, 2],
+      compat: { dwc: 1, nft: 1, torre: 0.5, sub: 0.5 },
       sureste: "En el sureste: rehecha si se sube a flor; siembra cada 3 semanas para tener siempre.",
       idoneidad: "Buena", apto: true },
-    { id: "albahaca", nombre: "Albahaca", emoji: "🍃", ciclo: "40–60 días", luz: "6 h+", temp: "20–32 °C", dificultad: "Fácil",
-      sureste: "En el sureste: le encanta el calor, riega más seguido en temporada seca.",
+    { id: "albahaca", nombre: "Albahaca", emoji: "🍃", categoria: "hierba", ciclo: "40–60 días", luz: "6 h+",
+      temp: "20–32 °C", dificultad: "Fácil", tolerancia_calor: "alta", meses: "todo",
+      compat: { dwc: 1, nft: 1, torre: 1, sub: 0.5 },
+      sureste: "En el sureste: le encanta el calor; riega más seguido en temporada seca.",
       idoneidad: "Excelente", apto: true },
-    { id: "chile",    nombre: "Chile",    emoji: "🌶️", ciclo: "70–90 días", luz: "6 h+", temp: "22–35 °C", dificultad: "Media",
+    { id: "acelga", nombre: "Acelga", emoji: "🥗", categoria: "hoja", ciclo: "45–60 días", luz: "4–6 h",
+      temp: "18–28 °C", dificultad: "Fácil", tolerancia_calor: "media", meses: [10, 11, 12, 1, 2],
+      compat: { dwc: 1, nft: 0.5, torre: 0.5, sub: 1 },
+      sureste: "En el sureste: corte hoja por hoja y no dejas la planta; aguanta mejor el calor que la lechuga.",
+      idoneidad: "Buena", apto: true },
+    { id: "espinaca", nombre: "Espinaca", emoji: "🌱", categoria: "hoja", ciclo: "35–45 días", luz: "4–6 h",
+      temp: "15–24 °C", dificultad: "Media", tolerancia_calor: "baja", meses: [12, 1, 2],
+      compat: { dwc: 1, nft: 0.5, torre: 0, sub: 0.5 },
+      sureste: "En el sureste: solo en diciembre–febrero o con malla sombra; con calor sube a flor rápido.",
+      idoneidad: "Solo en temporada fresca", apto: false,
+      aviso: "Con más de 28 °C la espinaca se sube a flor y amarga. Déjala para diciembre–febrero." },
+    { id: "kale", nombre: "Kale", emoji: "🥦", categoria: "hoja", ciclo: "50–70 días", luz: "5–6 h",
+      temp: "18–29 °C", dificultad: "Media", tolerancia_calor: "media", meses: [10, 11, 12, 1],
+      compat: { dwc: 1, nft: 1, torre: 0.5, sub: 0.5 },
+      sureste: "En el sureste: crece lento en calor fuerte; da sombra y cosecha las hojas exteriores.",
+      idoneidad: "Buena con sombra", apto: true },
+    { id: "pakchoi", nombre: "Lechuga china", emoji: "🥬", categoria: "hoja", ciclo: "30–40 días", luz: "4–6 h",
+      temp: "18–30 °C", dificultad: "Fácil", tolerancia_calor: "alta", meses: "todo",
+      compat: { dwc: 1, nft: 1, torre: 0.5, sub: 0.5 },
+      sureste: "En el sureste: es de las hojas que mejor lleva el calor; sombra al mediodía igual.",
+      idoneidad: "Excelente", apto: true },
+    { id: "cebollin", nombre: "Cebollín", emoji: "🧅", categoria: "hierba", ciclo: "perenne", luz: "5 h+",
+      temp: "20–33 °C", dificultad: "Fácil", tolerancia_calor: "alta", meses: "todo",
+      compat: { dwc: 1, nft: 1, torre: 0.5, sub: 0.5 },
+      sureste: "En el sureste: corto todo el año; divide el matita cada 6 meses.",
+      idoneidad: "Excelente", apto: true },
+    { id: "chile", nombre: "Chile habanero (enano)", emoji: "🌶️", categoria: "fruto_ligero", ciclo: "70–90 días", luz: "6 h+",
+      temp: "22–35 °C", dificultad: "Media", tolerancia_calor: "alta", meses: "todo",
+      compat: { dwc: 0.5, nft: 0.5, torre: 1, sub: 1 },
       sureste: "En el sureste: nativo de la región, aguanta bien; necesita maceta más profunda.",
       idoneidad: "Excelente", apto: true },
-    { id: "fresa",    nombre: "Fresa",    emoji: "🍓", ciclo: "90+ días", luz: "6 h+", temp: "15–25 °C", dificultad: "Difícil",
-      sureste: "En el sureste: el calor nocturno le pesa; solo en maceta a la sombra más fresca.",
+    { id: "jitomate_cherry", nombre: "Jitomate cherry", emoji: "🍅", categoria: "fruto_ligero", ciclo: "70–85 días", luz: "6 h+",
+      temp: "20–32 °C", dificultad: "Media", tolerancia_calor: "alta", meses: [8, 9, 10, 11],
+      compat: { dwc: 0, nft: 0, torre: 0.5, sub: 1 },
+      sureste: "En el sureste: varieties cherry aguantan mejor la humedad; necesita apoyo y poda.",
+      idoneidad: "Buena en sustrato", apto: true },
+    { id: "jitomate", nombre: "Jitomate grande", emoji: "🍅", categoria: "fruto_pesado", ciclo: "80–100 días", luz: "6 h+",
+      temp: "20–30 °C", dificultad: "Difícil", tolerancia_calor: "media", meses: [9, 10, 11],
+      compat: { dwc: 0, nft: 0, torre: 0, sub: 1 },
+      sureste: "En el sureste: solo en sustrato con tutor; en canales o torre se cae por peso húmedo.",
+      idoneidad: "Solo en sustrato", apto: false,
+      aviso: "No lo recomendamos para raíz flotante ni NFT: el peso húmedo y la raíz profunda piden sustrato." },
+    { id: "fresa", nombre: "Fresa", emoji: "🍓", categoria: "fruto_ligero", ciclo: "90+ días", luz: "6 h+",
+      temp: "15–25 °C", dificultad: "Difícil", tolerancia_calor: "baja", meses: [10, 11, 12],
+      compat: { dwc: 0.5, nft: 0.5, torre: 0.5, sub: 1 },
+      sureste: "En el sureste: el calor nocturno le pesa; solo en la maceta más fresca y a la sombra.",
       idoneidad: "No recomendada", apto: false,
-      aviso: "No la recomendamos para tu sistema: el calor de la zona y tu raíz flotante le afectan a la raíz." }
+      aviso: "No la recomendamos para tu sistema: el calor de la zona y la raíz húmeda le afectan." },
+    { id: "rabano", nombre: "Rábano", emoji: "🥗", categoria: "raiz", ciclo: "25–35 días", luz: "4–6 h",
+      temp: "15–26 °C", dificultad: "Fácil", tolerancia_calor: "media", meses: [10, 11, 12, 1, 2],
+      compat: { dwc: 0, nft: 0, torre: 0, sub: 1 },
+      sureste: "En el sureste: corto y agradece sombra; con calor se pone picante y hueco.",
+      idoneidad: "Solo en sustrato", apto: true },
+    { id: "zanahoria", nombre: "Zanahoria", emoji: "🥕", categoria: "raiz", ciclo: "70–80 días", luz: "5–6 h",
+      temp: "16–27 °C", dificultad: "Media", tolerancia_calor: "media", meses: [10, 11, 12, 1],
+      compat: { dwc: 0, nft: 0, torre: 0, sub: 1 },
+      sureste: "En el sureste: maceta profunda (25 cm) y sustrato suelto; si no, se bifurca.",
+      idoneidad: "Solo en sustrato", apto: true },
+    { id: "romero", nombre: "Romero", emoji: "🌿", categoria: "lenoso", ciclo: "perenne", luz: "6 h+",
+      temp: "18–34 °C", dificultad: "Fácil", tolerancia_calor: "alta", meses: "todo",
+      compat: { dwc: 0, nft: 0, torre: 0.5, sub: 1 },
+      sureste: "En el sureste: le va el sol, pero la humedad de la hoja le pesa; riego escaso.",
+      idoneidad: "Buena en sustrato", apto: true },
+    { id: "oregano", nombre: "Orégano", emoji: "🌿", categoria: "lenoso", ciclo: "perenne", luz: "6 h+",
+      temp: "18–33 °C", dificultad: "Fácil", tolerancia_calor: "alta", meses: "todo",
+      compat: { dwc: 0, nft: 0, torre: 0.5, sub: 1 },
+      sureste: "En el sureste: poda seguida para que no le dé honguedad por la humedad.",
+      idoneidad: "Buena en sustrato", apto: true }
   ],
 
-  /* Sistemas (V4) */
-  sistemaPrincipal: {
-    nombre: "Raíz flotante (Kratky)",
-    costo: "$420 estimados",
-    dificultad: "Fácil",
-    espacio: "0.5 m²",
-    razones: [
-      "Cabe en tu balcón de 1 m²",
-      "No necesita bomba ni electricidad: ideal para tus 6 h de luz y presupuesto de $500",
-      "Tolerante al agua dura de tu zona porque la solución se renueva cada semana"
-    ]
-  },
-  sistemasAlternativos: [
-    { nombre: "NFT (canales)", costo: "$850", dificultad: "Media", nota: "Mejor rendimiento, más materiales" },
-    { nombre: "Vertical reciclado", costo: "$560", dificultad: "Media", nota: "Aprovecha altura, cuidado con el sol directo" }
+  /* Las 4 técnicas con sus perfiles (0–5). Valores ILUSTRATIVOS de demo. */
+  tecnicas: [
+    { id: "dwc", corto: "raíz flotante", nombre: "Raíz flotante (Kratky)", ic: "droplet", plantas: 6, huella: "0.40 × 0.30 m",
+      altura: "sin altura", costo: "$500–650", costoReciclado: "$250–350", dificultad: "Fácil", dedicacion: "baja",
+      perfil: { calor: 4, sarro: 4, espacio: 3, costo: 5, dedicacion: 5, rendimiento: 3 },
+      nota: "Sin bomba ni electricidad; el volumen de agua amortigua el calor.",
+      riesgo: "Solución chica se calienta en azotea sin sombra." },
+    { id: "nft", corto: "NFT", nombre: "NFT (canales)", ic: "layers", plantas: 8, huella: "0.74 × 0.30 m",
+      altura: "requiere ≥0.65 m corridos", costo: "$950–1,150", costoReciclado: "$750–900", dificultad: "Media", dedicacion: "alta",
+      perfil: { calor: 2, sarro: 2, espacio: 5, costo: 2, dedicacion: 2, rendimiento: 5 },
+      nota: "El mejor rendimiento por m² en hoja.",
+      riesgo: "La película delgada de agua supera 30 °C al mediodía y las boquillas se tapan con sarro." },
+    { id: "torre", corto: "la torre", nombre: "Torre vertical", ic: "building", plantas: 12, huella: "Ø0.30 m",
+      altura: "0.8 m sobre mesa · 1.5 m de pie", costo: "$850–1,050", costoReciclado: "$700–850", dificultad: "Media", dedicacion: "alta",
+      perfil: { calor: 3, sarro: 3, espacio: 5, costo: 3, dedicacion: 2, rendimiento: 4 },
+      nota: "Aprovecha la pared: la huella más chica del catálogo.",
+      riesgo: "Con agua muy dura los distribuidores se incrustan; hay que verificar flujo y temperatura." },
+    { id: "sub", corto: "la subirrigación", nombre: "Subirrigación (mecha / mareas)", ic: "sprout", plantas: 4, huella: "0.35 m² por planta",
+      altura: "sin altura", costo: "$300–500", costoReciclado: "$200–400", dificultad: "Fácil", dedicacion: "baja",
+      perfil: { calor: 5, sarro: 4, espacio: 2, costo: 5, dedicacion: 5, rendimiento: 2 },
+      nota: "Sustrato: es lo único que sostiene raíz y fruto pesado, y el sustrato aísla del calor.",
+      riesgo: "Costra de sales en superficie: hay que lixiviar; ocupa más piso por planta." }
   ],
+
+  /* Ponderaciones por modo — ILUSTRATIVAS para el prototipo navegable. */
+  pesos: {
+    A: { compatibilidad_cultivos: 0.30, espacio: 0.10, calor: 0.25, sarro: 0.20, costo: 0.10, dedicacion: 0.05 },
+    B: { espacio: 0.25, calor: 0.25, sarro: 0.20, costo: 0.15, dedicacion: 0.10, rendimiento: 0.05 },
+    C: { compatibilidad_cultivos: 0.15, espacio: 0.25, calor: 0.25, sarro: 0.20, costo: 0.10, dedicacion: 0.05 }
+  },
+
+  /* E10: qué haces con tu agua (V2). Cada tratamiento dice qué corrige de verdad. */
+  fuentes: [
+    { id: "llave", texto: "Red pública (llave)", nota: "Dureza alta típica de la península." },
+    { id: "pozo", texto: "Pozo", nota: "Aún más dura y con hierro en algunas zonas." },
+    { id: "cisterna", texto: "Cisterna de agua de lluvia", nota: "El método yucateco: blanda por naturaleza, pero estacional." },
+    { id: "garrafon", texto: "Garrafón (embotellada)", nota: "Casi sin sarro; el costo operativo pesa en el mes." },
+    { id: "pipa", texto: "Pipa", nota: "Calidad variable según el proveedor: conviene medir." }
+  ],
+  tratamientos: [
+    { id: "ninguno", texto: "Ninguno", efecto: 0, letra: "" },
+    { id: "reposo", texto: "Reposo 24 h", efecto: 0, letra: "Quita cloro y asienta sólidos, pero NO ablanda: el carbonato sigue ahí." },
+    { id: "acidificar", texto: "Reducidor de pH / cítrico", efecto: -1, letra: "Baja el pH y la dureza percibida; el sarro sigue, ya no bloquea el hierro." },
+    { id: "hervir", texto: "Hervido parcial", efecto: -1, letra: "Precipita parte de la dureza temporal; solo sirve en volúmenes chicos." },
+    { id: "osmosis", texto: "Ósmosis inversa", efecto: -2, letra: "Casi sin sarro, pero paga 3–4 L de desperdicio por litro útil y hay que remineralizar." },
+    { id: "filtrado", texto: "Filtro de sedimentos / carbón", efecto: 0, letra: "Mejora sabor y sólidos; no cambia la dureza." }
+  ],
+
+  /* Materiales y montaje por técnica (V5). Demostrativos. */
+  materialesPorTecnica: {
+    dwc: {
+      resumen: "Las raíces cuelgan de la tapa sobre un contenedor con solución: sin bombas ni electricidad.",
+      materiales: [
+        { item: "Contenedor opaco de 10–15 L", alternativo: "Caja de agua destilada pintada por fuera", costo: 90 },
+        { item: "Tapa o lámina de poliestireno", alternativo: "Unicel de embalaje", costo: 45 },
+        { item: "4–6 macetas de malla (canastillas)", alternativo: "Vasos de plástico perforados", costo: 80 },
+        { item: "Sustrato (arcilla expandida)", alternativo: "Grava lavada + fibra de coco", costo: 110 },
+        { item: "Solución nutritiva A+B (250 ml)", alternativo: null, costo: 95 },
+        { item: "Tiras reactivas de pH", alternativo: null, costo: 0, nota: "Ya tienes en casa" }
+      ],
+      montaje: [
+        "Lava bien el contenedor y píntalo por fuera si no es opaco: la luz causa algas.",
+        "Prepara 8 L de agua reposada y disuelve la solución nutritiva (mitad de la dosis).",
+        "Perfora la tapa del tamaño de las canastillas y déjala sobre el agua.",
+        "Pon sustrato y semillas; el agua debe tocar apenas el fondo.",
+        "Etiqueta la fecha de siembra y colócala donde reciba tu luz de la mañana."
+      ]
+    },
+    sub: {
+      resumen: "Maceta con sustrato sobre una cubeta con solución: la mecha sube el agua por capilaridad, sin bomba.",
+      materiales: [
+        { item: "Maceta de 16–20 cm con plato hondo", alternativo: "Cubeta de yogurt lavada", costo: 70 },
+        { item: "Cordón de algodón (mecha)", alternativo: "Tira de camiseta vieja", costo: 15 },
+        { item: "Sustrato: fibra de coco + perlita", alternativo: "Tezontle cernido", costo: 90 },
+        { item: "Solución nutritiva A+B (250 ml)", alternativo: null, costo: 95 },
+        { item: "Malla sombra 50 %", alternativo: "Carrizo o lamina perforada", costo: 60 },
+        { item: "Tiras reactivas de pH", alternativo: null, costo: 0, nota: "Ya tienes en casa" }
+      ],
+      montaje: [
+        "Instala la mecha: un extremo en la cubeta, el otro en el fondo de la maceta.",
+        "Llena la maceta con sustrato húmedo y deja 15 mm de perlita limpia arriba (indicador de sales).",
+        "Prepara la solución y vierte en la cubeta hasta tocar el fondo de la maceta.",
+        "Siembra y etiqueta la fecha; revisa que la mecha no se seque los primeros días.",
+        "Cada 7–10 días renueva la solución y lixivia si ves blanco en la perlita."
+      ]
+    },
+    nft: {
+      resumen: "Una película delgada de solución corre por canales inclinados y vuelve al depósito: requiere bomba.",
+      materiales: [
+        { item: "2 canales de PVC cuadrado de 60 cm", alternativo: "Mitad de tubo de 4\" de obra", costo: 240 },
+        { item: "Bomba de aire o de sumergible 500 L/h", alternativo: "Bomba de pecera vieja", costo: 250 },
+        { item: "Tapas y colector de alimentación", alternativo: "impresas en 3D (PETG grado food)", costo: 90 },
+        { item: "Tanque de 10 L con tapa", alternativo: "Cubeta de pintura", costo: 80 },
+        { item: "8 canastillas + sustrato", alternativo: null, costo: 140 },
+        { item: "Solución nutritiva + reductor de pH", alternativo: null, costo: 150 }
+      ],
+      montaje: [
+        "Arma los canales con pendiente del 2 % (12 mm cada 60 cm).",
+        "Perfora las tapas para las canastillas y sella con silicona alimentaria.",
+        "Instala la bomba en el tanque y sube la alimentación por el colector.",
+        "Verifica que el drenaje caiga al tanque sin salpicar (deflector en la tapa).",
+        "Prueba 24 h con agua sola antes de sembrar: revisa fugas y temperatura."
+      ]
+    },
+    torre: {
+      resumen: "Columna vertical con bolsillos: el agua sube por bomba y baja por percolación sobre las raíces.",
+      materiales: [
+        { item: "Tubo PVC Ø110 de 1.5 m (o 2 de 0.74 m)", alternativo: "Tubo sobrante de obra", costo: 180 },
+        { item: "12 tapas-collarín (pieza impresa)", alternativo: "Macetas de plástico atravesadas y selladas", costo: 150 },
+        { item: "Plato-ducha distribuidor", alternativo: "Codo PVC perforado", costo: 60 },
+        { item: "Depósito de 20 L con bomba 300–500 L/h", alternativo: "Cubo de pintura + bomba de fuente", costo: 320 },
+        { item: "Canastillas Ø50 + sustrato", alternativo: null, costo: 140 },
+        { item: "Solución nutritiva + reductor de pH", alternativo: null, costo: 150 }
+      ],
+      montaje: [
+        "Perfora los bolsillos y monta la columna sobre el depósito.",
+        "Instala el plato-ducha arriba: el agua debe caer en cortina, no en chorro.",
+        "Sube la manguera desde la bomba y fija el collarín sin tensiones.",
+        "Comprueba niveles: la solución no debe tocar el fondo de las canastillas.",
+        "Prueba 24 h y revisa que ningún bolsillo quede seco antes de sembrar."
+      ]
+    }
+  },
+
 
   /* Lista de materiales (V5) */
   materiales: [
@@ -165,24 +345,8 @@ const RF_DATA = {
     ]
   },
 
-  /* Respuestas de diagnóstico (ilustrativas) */
-  diagResultados: {
-    "hojas-nuevas|amarillas": { causa: "Posible falta de hierro", confianza: "media",
-      acciones: [
-        "Mide el pH primero: si está arriba de 6.8 el hierro no se absorbe aunque esté en la solución.",
-        "Baja el pH a 6.0 con reductor y espera 30 minutos.",
-        "Si en 5–7 días no mejora, aplica quelato de hierro a dosis mitad."
-      ],
-      nota: "En agua dura como la de tu zona es muy común que el hierro se bloquee por pH alto." },
-    "hojas-viejas|amarillas": { causa: "Falta de nitrógeno o raíz agotada", confianza: "media",
-      acciones: [ "Revisa que el agua no esté turbia o huele mal", "Renueva 30% de la solución", "Aplica nutriente completo a dosis mitad" ] },
-    "raices|oscuras": { causa: "Posible pudrición de raíz (falta de oxígeno)", confianza: "alta",
-      acciones: [ "Saca la planta y recorta raíces marrones/blandas", "Renueva toda la solución", "Baja la temperatura del agua (sombra en el contenedor)" ],
-      seguridad: "Desinfecta la tijera con alcohol antes y después de cortar." },
-    "*|puntas": { causa: "Ambiente muy seco o exceso de nutrientes", confianza: "baja",
-      acciones: [ "Rocía agua en las hojas al amanecer", "Reduce la dosis de nutriente a la mitad", "Observa 3 días antes de cambiar más cosas" ],
-      extra: "Con confianza baja, te sugerimos llevar una foto clara con un especialista de tu centro de extensión o vivero de confianza." }
-  },
+  /* Respuestas del diagnóstico: viven en js/motor.js (función diagnosticar),
+     no en datos, para que el contexto del agua pueda cambiar la causa. */
 
   /* Diagnóstico por foto (V12, maqueta) */
   diagFoto: {
@@ -220,6 +384,12 @@ const RF_DATA = {
     { id: "p2", texto: "$300 a $600" },
     { id: "p3", texto: "$600 a $1,000" },
     { id: "p4", texto: "Más de $1,000" }
+  ],
+
+  alturas: [
+    { id: "ninguna", texto: "ninguna" },
+    { id: "mesa", texto: "~0.8 m sobre mesa" },
+    { id: "alta", texto: "~1.5 m de pared" }
   ],
 
   lugares: [

@@ -6,7 +6,7 @@
 Mérida, Yucatán · 4 de diciembre de 2026
 Equipo de 6 · Licenciatura en Ingeniería de Software, Facultad de Matemáticas, UADY
 
-Repositorio: <https://github.com/HectorBarrera13/innovacion> · Prototipo en línea: <https://hectorbarrera13.github.io/innovacion/>
+Repositorio: <https://github.com/HectorBarrera13/innovacion> · Prototipo en línea: <https://hectorbarrera13.github.io/innovacion/> · Propuesta imprimible: <https://hectorbarrera13.github.io/innovacion/propuesta.html>
 
 ---
 
@@ -107,20 +107,22 @@ Se revisaron aplicaciones comerciales, proyectos académicos y el arte patente c
 
 ### 3.1 Descripción de la solución
 
-Raíz Fresca entrega cuatro funciones encadenadas, materializadas en 16 vistas especificadas (V1–V16), de las cuales **V1–V11 son funcionales** en el prototipo navegable y V12–V16 se presentan como maqueta etiquetada "Función planificada".
+Raíz Fresca entrega cuatro funciones encadenadas, materializadas en 17 vistas especificadas (V1–V16 más la home de cultivos V17): **V1–V11 y V17 son funcionales** en el prototipo navegable —incluido el motor de decisión, que corre en el navegador sobre datos ilustrativos— y V12–V16 se presentan como maqueta etiquetada "Función planificada".
 
 | Función | Qué hace el software | Cómo funciona para el usuario |
 |---|---|---|
-| **1. Diseño guiado** | Un motor de reglas de tres fases (filtros duros → puntuación ponderada → veredicto) sobre cuatro técnicas y un catálogo de cultivos | Responde un asistente de 4–6 pasos: elige zona o captura su agua, indica lugar, área, altura libre, luz, presupuesto, dedicación y cultivos. Recibe **una** recomendación con 2–3 razones |
+| **1. Diseño guiado** | Un motor de reglas de tres fases (filtros duros → puntuación ponderada → veredicto) sobre cuatro técnicas y un catálogo de cultivos | Arranca con la **pregunta puerta** (¿ya sabes qué sembrar?) y según el modo recorre 5 o 6 pasos: zona y agua con su tratamiento, lugar y área, luz, altura libre, presupuesto y dedicación, cultivos. Recibe el veredicto en tres niveles con 2–3 razones generadas |
 | **2. Acompañamiento diario** | Genera y reordena tareas a partir de la etapa del cultivo, la temperatura declarada y el perfil de agua | "Hoy": 3–5 tareas de 5 minutos, alerta de calor, medidor y semáforo accesible al registrar pH y temperatura |
 | **3. Diagnóstico** | Árbol de síntomas con causa probable y nivel de confianza; escalera hacia la foto y hacia el especialista | Responde dónde, cómo y cuánto tiempo; recibe qué hacer **en orden**, con la medición primero antes que la compra |
 | **4. Impacto** | Acumula cosechas, litros y km evitados; los compara con la compra en supermercado | Registro de cosecha → métricas visibles → base del argumento de retención |
 
 Cuatro flujos end-to-end recorren la app: **A** primer uso (registro → agua → wizard → veredicto → materiales → plan), **B** día a día (tarea → medición → semáforo → sugerencia), **C** algo va mal (síntomas → causa → foto → alta al plan), **D** cosecha (registro → impacto actualizado).
 
-**Entradas del algoritmo (10 variables).** Modo A/B/C, cultivos, lugar, área, altura libre, horas de sol, presupuesto, dedicación, dureza y pH por zona, y fuente/tratamiento del agua. El lugar introduce un factor de calor (interior ×0, balcón ×1.0, patio ×1.1, azotea ×1.3) y la variable de agua define la **dureza efectiva** que consume el eje de sarro: la misma entrada produce otro veredicto si la casa usa cisterna de lluvia, acidifica, u ósmosis inversa.
+**Entradas del algoritmo (10 variables).** Modo A/B/C, cultivos, lugar, área, altura libre, horas de sol (y si hay sombra de tarde), presupuesto, dedicación, dureza y pH por zona, y fuente/tratamiento del agua. El lugar define el **ajuste de calor**: interior anula el estrés térmico, patio y azotea castigan los sistemas de película delgada de agua. La variable de agua define la **dureza efectiva** que consume el eje de sarro: la misma entrada produce otro veredicto si la casa usa cisterna de lluvia, acidifica u ósmosis inversa — y, si el agua buena es estacional, el resultado cambia con el mes.
 
-**Salida:** `{ técnica_óptima, posibles[], descartadas[], cultivos_por_técnica{}, razones[], confianza }`, con el veredicto estampado por mes cuando el agua es estacional.
+**Salida:** `{ óptima, posibles[], descartadas[], cultivos_por_técnica{}, razones[], confianza, franja }`. Las razones se generan de los gatilladores (filtro duro disparado, eje dominante, mitigación por tratamiento), no de textos fijos por pantalla; cada descarte distingue motivo **duro** de **blando** y trae su "¿y si…?" cuando existe.
+
+**Home de cultivos (V17).** Quinta pestaña de la barra: grid del catálogo filtrable por temporada del mes, dificultad, compatibilidad con el sistema recomendado y tolerancia al calor. Es la contracara del Modo B —quien entra sin saber qué sembrar recibe la lista como resultado— y la pantalla donde el catálogo calibrado se hace visible.
 
 ### 3.2 Evidencia de metodología de diseño (Design Thinking)
 
@@ -129,8 +131,8 @@ Cuatro flujos end-to-end recorren la app: **A** primer uso (registro → agua �
 | **Empatizar** | Cuestionario propio a 39 personas (27-nov-2026, 18 preguntas) y sesiones de observación en viviendas del equipo | Instrumento y resultados agregados (Anexo C) |
 | **Definir** | Tres causas raíz (§2.2) y un buyer persona compuesto —"Daniela", 29 años, departamento con balcón de 1 m², quiere lechuga, cilantro y chile, no tiene tiempo ni conocimiento— | `especificacion-de-la-interfaz` §6; nota: el perfil es compuesto y no corresponde a una persona real |
 | **Idear** | Sesiones de lluvia de ideas; descarte explícito de alternativas: catálogo de plantas sin acompañamiento, app con sensores IoT, marketplace de insumos | Actas de sesión y decisión de alcance registrada |
-| **Prototipar** | Especificación de 16 vistas con estados vacíos, de error, sin conexión y de confianza baja; sistema visual completo; prototipo navegable en PWA estática | Vistas V1–V11 funcionales en el repositorio |
-| **Probar** | Recorrido de los cuatro flujos y de los 16 casos de prueba del algoritmo; prueba con usuarios y validación agronómica en el piloto (§5.2) | Plan de verificación (§4.5) y suite en CI |
+| **Prototipar** | Especificación de 16 vistas con estados vacíos, de error, sin conexión y de confianza baja; sistema visual completo; prototipo navegable en PWA estática | Vistas V1–V11 y V17 funcionales, con el motor de decisión implementado en `js/motor.js` sobre datos ilustrativos |
+| **Probar** | Recorrido de los cuatro flujos y de los casos de prueba del algoritmo, ahora automatizados; prueba con usuarios y validación agronómica previstas en el piloto (§5.2) | Plan de verificación (§4.5) y 52 pruebas en CI |
 
 ### 3.3 Innovación tecnológica
 
@@ -144,7 +146,7 @@ La innovación no es la hidroponía: es **obligar a la técnica a pasar por el f
 6. **Kit híbrido, no máquina.** Se imprime en 3D solo donde la impresión aporta funcionalidad —canastillas, tapas, colectores, collarines— sobre botes de purificadora, PVC de obra y cubos reciclados: 2–3× más barato que un kit importado, grado alimenticio exigido únicamente donde toca solución, y piezas individuales (no conjuntos obvios) protegibles como Diseño Industrial.
 7. **Activo de datos regional.** Perfiles de agua por zona, ventanas de siembra del calendario sureño, matriz cultivo×técnica calibrada y árbol de síntomas de agua dura: información que no existe en ninguna app genérica en español y que se realimenta medición a medición.
 
-**Nivel de madurez tecnológica.** Siguiendo la escala de niveles de readiness tecnológico: **TRL 4** en el núcleo —el motor de decisión y el árbol de diagnóstico están especificados por fases, con 16 casos de prueba definidos y recorridos manualmente, y la interfaz corre como prototipo navegable— y **TRL 3** en las dos capacidades dependientes de terceros: el diagnóstico por imagen y los perfiles de agua finos por zona. El diseño reduce esa exposición deliberadamente: la aplicación funciona sin foto y con el usuario midiendo su propia agua.
+**Nivel de madurez tecnológica.** Siguiendo la escala de niveles de readiness tecnológico: **TRL 4** en el núcleo —el motor de decisión y el árbol de diagnóstico están implementados en el prototipo sobre calibración ilustrativa, con 16 casos de prueba automatizados en CI, y la interfaz corre como PWA navegable— y **TRL 3** en las dos capacidades dependientes de terceros: el diagnóstico por imagen y los perfiles de agua finos por zona. El diseño reduce esa exposición deliberadamente: la aplicación funciona sin foto y con el usuario midiendo su propia agua.
 
 **Vinculación con propiedad industrial.** La tabla completa está en el Anexo A.3: derechos de autor del código y la documentación (INDAUTOR, inmediato); marca en Clases 09 y 42 (búsqueda de disponibilidad en SASI como prerrequisito); Diseño Industrial por pieza impresa clave, condicionado a pedido real; modelo de utilidad descartado por ahora; y **secreto industrial sobre ponderaciones, matriz y árbol de causas** — el contenido que constituye la ventaja real y que no se publica.
 
@@ -179,7 +181,7 @@ flowchart TB
 
 | Capa | Decisión | Justificación técnica |
 |---|---|---|
-| **Dominio** | Núcleo en TypeScript sin dependencias de I/O; motor de selección de 3 fases y árbol de diagnóstico como funciones puras sobre un `RepositorioConocimiento` | Determinismo y testabilidad: los 16 casos de prueba del algoritmo se ejecutan sin navegador ni red. Es el activo protegido como secreto industrial |
+| **Dominio** | Núcleo sin dependencias de I/O —hoy `js/motor.js` en JavaScript plano, portable a TypeScript sin reescribir lógica— con motor de selección de 3 fases y árbol de diagnóstico como funciones puras sobre un `RepositorioConocimiento` | Determinismo y testabilidad: los 16 casos de prueba del algoritmo se ejecutan sin navegador ni red. Es el activo protegido como secreto industrial |
 | **Aplicación** | Casos de uso orquestadores, con cola de salida para escrituras diferidas | Permite que el usuario complete el día sin señal y que la sincronización sea un evento posterior, no un requisito |
 | **Presentación** | **PWA** instalable, HTML/CSS/JS sin dependencias pesadas, service worker con caché del *app shell* y arranque en cascada; responsive móvil primero (390 px) con barra lateral en escritorio | Una sola base de código para todos los teléfonos, sin tienda de aplicaciones, sin suscripción, usable en gama baja. El prototipo actual ya opera así |
 | **Persistencia local** | IndexedDB (vía capa fina sobre `IDBFactory`) para perfil, mediciones, tareas y casos de diagnóstico | Cumple la promesa de privacidad por diseño: los datos personales no salen del dispositivo salvo consentimiento explícito |
@@ -205,20 +207,22 @@ flowchart TB
 
 | Práctica | Herramienta | Estado en el repositorio |
 |---|---|---|
-| Contratos del contenido calibrado (catálogo, zonas, rangos del semáforo, árbol de diagnóstico) | `node:test` sobre `js/data.js` — 10 pruebas | ✅ corriendo en CI (`calidad › dominio`) |
-| Integridad de enlaces internos y del *app shell* cacheado | `node:test` contrastando contra el índice de git | ✅ corriendo en CI |
+| **Casos de prueba del algoritmo** (A1–C3 de selección y D1–D4 de diagnóstico, con el control "misma agua, otro mes" y el control "agua blanda → otra causa") | `node:test` sobre `js/motor.js` — 18 pruebas | ✅ corriendo en CI (`calidad › dominio`) |
+| Contratos del contenido calibrado (16 cultivos con categoría, ventana y matriz; 4 técnicas con perfil completo; pesos que suman 1; tratamientos con su letra chica) | `node:test` sobre `js/data.js` — 13 pruebas | ✅ corriendo en CI |
+| Integridad de enlaces internos y del *app shell* cacheado | `node:test` contrastando contra el índice de git — 4 pruebas | ✅ corriendo en CI |
+| Accesibilidad: contraste AA calculado sobre la paleta, semáforo con patrón triple, `aria-label` en controles de ícono, zoom no bloqueado, regiones semánticas | `node:test` (`tests/accesibilidad.test.mjs`) — 7 pruebas | ✅ corriendo en CI (`calidad › accesibilidad`) |
+| Humo de vistas: las 17 rutas renderizan sin error y el veredicto muestra los tres niveles | `node:test` con DOM mínimo — 10 pruebas | ✅ corriendo en CI |
 | Validación de marcado y de enlaces del sitio | `html-validate`, `linkinator` | ✅ corriendo en CI |
-| Accesibilidad: contraste AA calculado sobre la paleta, semáforo con patrón triple, `aria-label` en controles de ícono, zoom no bloqueado, regiones semánticas | `node:test` (`tests/accesibilidad.test.mjs`) | ✅ corriendo en CI (`calidad › accesibilidad`) |
 | Escaneo automatizado con `axe-core` sobre las vistas renderizadas | `pa11y-ci` o `@axe-core/playwright` | 🔜 Sprint 3 (complementa, no reemplaza la autoevaluación documentada) |
-| Casos de prueba del algoritmo (A1–C3 de selección, D1–D4 de diagnóstico) ejecutados sobre el dominio | Vitest sobre el módulo de reglas | 🔜 Sprint 3, cuando el motor se extraiga de la vista |
-| Pruebas de flujo de usuario (Flujos A, B, C y D) | Playwright | 🔜 Sprint 3 |
+| Pruebas de flujo de usuario (Flujos A, B, C y D) en navegador real | Playwright | 🔜 Sprint 3 |
 | Presupuestos de desempeño y de PWA (modo sin conexión medido) | Lighthouse CI | 🔜 Sprint 4 |
+| Persistencia local | IndexedDB | 🔴 No implementada: el prototipo es de sesión y no conserva datos al recargar, como advierte el propio aviso de la app |
 | Privacidad por diseño | Minimización (perfil, zona, agua), aviso en V1 con consentimiento, LFPDPPP | Criterio de aceptación de las vistas de captura |
 | Seguridad | HTTPS obligatorio, sin credenciales en el cliente, cuota por usuario en el servicio de visión | Revisión en *pull request* |
 | Nota de contención agronómica | Aviso "orienta, no reemplaza a una persona experta" en diagnóstico y nutrientes | Criterio de aceptación de V5, V9 y V11 |
 
-La columna ✅ es verificable en las ejecuciones de Actions del repositorio. La columna 🔜 es
-compromiso de ingeniería del siguiente sprint, no evidencia actual.
+**Total: 52 pruebas en verde en cada *pull request*** (ver pestaña Actions del repositorio).
+La columna ✅ es verificable en las ejecuciones; 🔜 y 🔴 son compromiso de ingeniería y declaración de límite, no evidencia actual.
 
 ---
 
@@ -240,12 +244,12 @@ compromiso de ingeniería del siguiente sprint, no evidencia actual.
 
 ### 4.2 Evidencia técnica ya construida
 
-- **Prototipo navegable completo V1–V11** en PWA estática, instalable, con service worker y modo sin conexión demostrable; los flujos A, B, C y D son transitables de punta a punta.
-- **Algoritmo especificado a nivel de pseudocódigo** con filtros duros, matriz de pesos por modo, veredicto de tres niveles, generador de razones y **16 casos de prueba** (12 de selección, 4 de diagnóstico) listos para convertirse en suite automatizada.
+- **Prototipo navegable V1–V11 y V17** en PWA estática, instalable, con service worker y modo sin conexión demostrable; los flujos A, B, C y D son transitables de punta a punta.
+- **Motor de decisión implementado y probado**: filtros duros, puntuación con pesos por modo, veredicto de tres niveles con razones generadas por gatillador, agua como variable estacional y diagnóstico que consume el contexto del perfil y de la última medición. Los **16 casos de prueba** de la especificación (12 de selección, 4 de diagnóstico) corren automatizados en CI, incluidos los dos controles que prueban que la calibración importa: misma entrada con agua blanda da otra causa, y la torre descartada en abril sube a la recomendación en julio con la cisterna llena.
 - **Catálogo de 22 cultivos** con ventanas de siembra de la región y matriz de compatibilidad con las cuatro técnicas.
 - **Tres kits modelados** con fuente paramétrica OpenSCAD, STL por pieza y ensamble STEP, más la especificación de diseño del cuarto kit; hallazgos de rediseño documentados (colector NFT desmontable y luces ≥3 mm contra el sarro, plato-ducha de torre Ø8 desmontable, estándar único de canastilla Ø50).
 - **Plan de validación empírica** en curso: azotea de prueba contra maceta de control, midiendo temperatura de sustrato y de solución al mediodía.
-- **Sistema visual y accesibilidad** definidos: paleta, tipografía, semáforo accesible con patrón triple y estados obligatorios por vista.
+- **Sistema visual y accesibilidad** definidos y verificados en CI: paleta con ratio de contraste calculado (todos los pares de texto ≥ 4.5:1), semáforo con patrón triple, zoom no bloqueado, `aria-label` en controles de ícono y estados obligatorios por vista.
 
 ### 4.3 Riesgos y mitigaciones
 
@@ -266,9 +270,9 @@ Infraestructura sin costo para el alcance actual: GitHub Pages para el cliente, 
 
 ### 4.5 Plan de verificación
 
-El algoritmo ya está descrito como 16 casos de prueba con entrada y salida esperadas: 12 de selección (incluyendo el empate, la relajación de filtros, la mezcla imposible de cultivos y los tres escenarios de agua estacional) y 4 de diagnóstico (clorosis férrica con agua dura **contra su control con agua blanda**, pudrición con temperatura registrada, salida de confianza baja sin invención de causa y modulación del tiempo). Mientras el motor vive dentro de la vista, esos casos son especificación de diseño; en cuanto se extraigan a un módulo de dominio independiente —Sprint 3— se ejecutan como suite automatizada en CI.
+El algoritmo ya está descrito como 16 casos de prueba con entrada y salida esperadas: 12 de selección (incluyendo el empate, la relajación de filtros, la mezcla imposible de cultivos y los tres escenarios de agua estacional) y 4 de diagnóstico (clorosis férrica con agua dura **contra su control con agua blanda**, pudrición con temperatura registrada, salida de confianza baja sin invención de causa y modulación del tiempo). El motor vive hoy en `js/motor.js`, separado de la vista, de modo que esos casos ya se ejecutan sin navegador; al migrar a TypeScript se conservan como suite de regresión del dominio.
 
-Lo que **ya** se verifica hoy en cada *pull request* es la base sobre la que el motor decide: **21 pruebas** en total —10 de contrato del contenido calibrado (catálogo de cultivos, perfiles de agua por zona con su coherencia sarro↔dureza, bandas ordenadas del semáforo, claves del árbol de diagnóstico, existencia de una salida de confianza baja), 4 de integridad del repositorio y del *app shell* cacheado, y 7 de accesibilidad, incluido el cálculo del ratio de contraste de la paleta y la verificación de que ningún estado se comunica solo con color— más la validación de marcado y de enlaces del sitio. A ello se suma el recorrido manual del modo sin conexión en V7 y V10, que es donde la promesa offline se juega.
+Lo que **ya** se verifica hoy en cada *pull request* son **52 pruebas** en total, además de `html-validate` y `linkinator` sobre el sitio: **18** del algoritmo (cubren los 16 casos de la especificación), **13** de contrato del contenido calibrado (catálogo, perfiles de agua con su coherencia sarro↔dureza, bandas ordenadas del semáforo, pesos que suman uno, letra chica de cada tratamiento), **10** de humo de vistas (las 17 rutas renderizan y el veredicto entrega los tres niveles), **7** de accesibilidad —incluido el cálculo del ratio de contraste de la paleta y la verificación de que ningún estado se comunica solo con color— y **4** de integridad del repositorio y del *app shell* cacheado. A ello se suma el recorrido manual del modo sin conexión en V7 y V10, que es donde la promesa offline se juega.
 
 ---
 
@@ -296,7 +300,7 @@ Las cifras de la interfaz (kg, litros, km) son datos ilustrativos del prototipo.
 | **Económica** | Costo llave en mano del kit híbrido | $500–650 (DWC) · $300–500 (sub) | Cotización local del BOM, pendiente de firma |
 | **Económica** | Ingreso recurrente por hogar premium | $39 MXN/mes · conversión objetivo 15 % | Suscripción |
 | **Técnica** | Diagnóstico coincidente con criterio experto | ≥ 70 % en los casos con confianza alta o media | Comparación ciega con revisión de especialista |
-| **Técnica** | Pruebas de contrato del contenido y de accesibilidad en verde | 21/21 en cada *pull request* | GitHub Actions (`calidad`) |
+| **Técnica** | Suite de algoritmo, contenido y accesibilidad en verde | 52/52 en cada *pull request* | GitHub Actions (`calidad`) |
 
 La contribución social más relevante no aparece en estos indicadores: es la **transferencia de criterio**. Como la app explica el porqué de cada decisión en tres niveles, un usuario que abandona Raíz Fresca conserva la capacidad de diagnosticar su agua y su calor; el objetivo educativo es medible con una prueba corta de comprensión al cierre del piloto.
 
@@ -348,14 +352,14 @@ El piloto se limita a hogares de Mérida y su zona conurbada. La estructura es r
 
 ### 6.1 Alcance mínimo entregable (lo que se demuestra en esta convocatoria)
 
-Prototipo navegable de V1 a V11 con los cuatro flujos, motor de decisión especificado y sus 16 casos de prueba documentados, catálogo de 22 cultivos, tres kits modelados, sistema visual accesible y PWA instalable publicada en línea. **El diagnóstico por foto (V12) y las métricas de impacto (V13) se presentan como maqueta identificada como tal**, con la declaración explícita de que no constituyen funciones implementadas.
+Prototipo navegable de V1 a V11 más la home de cultivos (V17), con los cuatro flujos transitables y el **motor de decisión implementado sobre calibración ilustrativa**, con sus 16 casos de prueba corriendo en CI; catálogo de 16 cultivos de demostración (el validado de 22 es acervo interno), sistema visual accesible y PWA instalable publicada en línea. **El diagnóstico por foto (V12) y las métricas de impacto (V13) se presentan como maqueta identificada como tal**, con la declaración explícita de que no constituyen funciones implementadas.
 
 ### 6.2 Sprints cerradas hasta la entrega
 
 | Periodo | Sprint | Entregables verificables |
 |---|---|---|
 | 20–29 nov | **S1 · Descubrimiento y definición** | Desglose de la convocatoria y de los criterios de evaluación, cuestionario y aplicación a 39 personas, tres causas raíz, buyer persona, especificación de interfaz V1–V16, sistema visual |
-| 30 nov–3 dic | **S2 · Ingeniería del producto** | Prototipo navegable V1–V11, especificación del algoritmo (entradas, filtros, pesos, veredicto, generador de razones, tratamiento del agua), catálogo de cultivos, especificación del motor de diagnóstico, tres kits modelados con STL/STEP, anexo de propiedad industrial, repositorio y integración continua |
+| 30 nov–3 dic | **S2 · Ingeniería del producto** | Prototipo navegable V1–V11 + home de cultivos V17, **motor de decisión implementado** (`js/motor.js`) con agua estacional y diagnóstico por contexto, catálogo de 16 cultivos de demostración, tres kits modelados con STL/STEP, anexo de propiedad industrial, repositorio con integración continua (52 pruebas) y publicación en Pages |
 | 4 dic | **Entrega** | Propuesta escrita en PDF |
 | 5–6 dic | — | Video pitch (3 minutos) |
 | 7 dic | — | Presentación oral de 15 minutos con demostración del prototipo en línea |

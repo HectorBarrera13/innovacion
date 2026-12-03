@@ -1,8 +1,12 @@
 # Sistema
 .DS_Store
 node_modules/
-_site/
 *.log
+_site/
+
+# Salida de `npm run pdf`: se publica solo el HTML de la propuesta
+build/*
+!build/propuesta.html
 
 # Acervo interno del proyecto — NO se publica (pendiente de registro de marca,
 # depósito INDAUTOR y definición del Diseño Industrial). Ver README «Qué no está aquí».
@@ -16,6 +20,3 @@ kits/
 # (docs/instrumento-encuesta.md); las respuestas individuales no.
 Formulario*.csv
 *.xlsx
-
-# Generado por npm run pdf
-build/

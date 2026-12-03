@@ -6,6 +6,19 @@
 
 const RF_ICONS = {
   /* navegación */
+  layers:   `<path d="m12 2.8 8.4 4.2-8.4 4.2-8.4-4.2Z"/><path d="m3.6 12 8.4 4.2 8.4-4.2"/><path d="m3.6 16.4 8.4 4.2 8.4-4.2"/>`,
+  table:    `<path d="M3 9h18"/><path d="M4 9v10M20 9v10"/><path d="M3 9 5 4h14l2 5"/><path d="M8 19v-5h8v5"/>`,
+  minus:    `<path d="M5 12h14"/>`,
+  plus:     `<path d="M12 5v14M5 12h14"/>`,
+  x:        `<path d="m6 6 12 12M18 6 6 18"/>`,
+  info:     `<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.6v.6"/>`,
+  "check-circle": `<circle cx="12" cy="12" r="9"/><path d="m8.2 12.2 2.6 2.6 5-5.4"/>`,
+  "alert-triangle": `<path d="M12 3.4 21 19H3Z"/><path d="M12 9.6v4.2"/><path d="M12 16.6v.5"/>`,
+  "chevron-left": `<path d="m14.5 5.5-6 6.5 6 6.5"/>`,
+  "chevron-right": `<path d="m9.5 5.5 6 6.5-6 6.5"/>`,
+  "wifi-off": `<path d="M3 3l18 18"/><path d="M8.6 15.4a5 5 0 0 1 6.8 0"/><path d="M5 12a10 10 0 0 1 3.4-2.3"/><path d="M12 8.6c2.6 0 5 .9 6.9 2.4"/><circle cx="12" cy="19" r="1"/>`,
+  "map-pin":  `<path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/>`,
+
   sun:      `<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>`,
   sprout:   `<path d="M7 20h10"/><path d="M12 20v-9"/><path d="M12 11C12 6.5 8.5 4.5 4.5 4.5c0 4.5 3.5 6.5 7.5 6.5Z"/><path d="M12 9.5C12 6 14.5 4 18.5 4c0 3.5-2.5 5.5-6.5 5.5Z"/>`,
   stethoscope: `<path d="M5 2v5a5 5 0 0 0 10 0V2"/><path d="M5 2h2M13 2h2"/><path d="M10 17v-5"/><path d="M10 17a5 5 0 0 0 10 0v-3"/><circle cx="20" cy="11" r="2"/>`,

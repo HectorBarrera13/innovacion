@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raíz Fresca · Propuesta Sureste Innova 2026</title>
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+  mermaid.initialize({ startOnLoad: true, theme: "neutral", flowchart: { curve: "basis" } });
+</script>
+<style>
+  @page { size: A4; margin: 20mm 17mm 18mm; }
+  :root {
+    --verde-oscuro: #1F2A1E; --verde: #2F6B40; --beige: #EBE2CF;
+    --crema: #F6F1E7; --texto: #26301F; --texto-suave: #5C6657; --fuera: #B3402E;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font: 11pt/1.55 "Charter", "Georgia", serif; color: var(--texto);
+    background: #fff; margin: 0; max-width: 20cm; margin-inline: auto; padding: 0 4mm;
+    hyphens: auto; text-align: justify;
+  }
+  h1, h2, h3, h4 { font-family: "Space Grotesk", "Helvetica Neue", Arial, sans-serif; color: var(--verde-oscuro); text-align: left; line-height: 1.2; }
+  h1 { font-size: 21pt; margin: 0 0 2mm; }
+  h2 { font-size: 15pt; margin: 9mm 0 3mm; padding-bottom: 1.5mm; border-bottom: 1.5px solid var(--verde); break-after: avoid; }
+  h3 { font-size: 12.5pt; margin: 6mm 0 2mm; color: var(--verde); break-after: avoid; }
+  h4 { font-size: 11pt; margin: 4mm 0 1.5mm; break-after: avoid; }
+  p, li { orphans: 3; widows: 3; }
+  a { color: var(--verde); text-decoration: none; border-bottom: 0.5px solid currentColor; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 9.2pt; background: var(--crema); padding: 0 1.5px; border-radius: 3px; }
+  table { width: 100%; border-collapse: collapse; margin: 3mm 0 5mm; font-size: 9.4pt; font-family: "Inter", "Helvetica Neue", Arial, sans-serif; break-inside: auto; }
+  caption { caption-side: top; text-align: left; font-size: 9pt; color: var(--texto-suave); padding-bottom: 1mm; }
+  th, td { border: 1px solid #d8d2c2; padding: 1.6mm 2mm; text-align: left; vertical-align: top; }
+  th { background: var(--beige); font-weight: 600; }
+  tr { break-inside: avoid; }
+  tbody tr:nth-child(even) td { background: #FBF9F4; }
+  blockquote { margin: 3mm 0; padding: 2.5mm 4mm; background: var(--crema); border-left: 3px solid var(--verde); }
+  hr { border: 0; border-top: 1px solid #ddd6c6; margin: 7mm 0; }
+  .mermaid { background: #fff; text-align: center; margin: 4mm 0; break-inside: avoid; font-family: "Inter", sans-serif; font-size: 9pt; }
+  .pendiente { background: #FDECE8; color: var(--fuera); border: 1px dashed var(--fuera); padding: 0 3px; border-radius: 3px; font-weight: 600; }
+  header.portada { text-align: center; padding: 10mm 0 6mm; border-bottom: 3px double var(--verde); margin-bottom: 6mm; }
+  header.portada .marca { font-family: "Space Grotesk", sans-serif; font-size: 9pt; letter-spacing: .18em; text-transform: uppercase; color: var(--verde); }
+  @media print {
+    body { max-width: none; padding: 0; }
+    h2 { break-before: page; margin-top: 0; }
+    h2:first-of-type, header.portada + h2 { break-before: auto; }
+    a { border: 0; color: var(--texto); }
+    .no-print { display: none; }
+  }
+  .aviso { background: var(--crema); border: 1px solid var(--beige); padding: 3mm 4mm; font-size: 9.5pt; margin-bottom: 5mm; }
+</style>
+</head>
+<body>
+<header class="portada">
+  <div class="marca">Sureste Innova · Proyecto Integrador 2026</div>
+</header>
+<div class="aviso no-print">
+  Para obtener el PDF: abre este archivo en Chrome o Edge → <strong>Comando P</strong> →
+  destino «Guardar como PDF» → tamaño A4, márgenes predeterminados, desactiva
+  «Encabezados y pies de página». Los diagramas requieren conexión la primera vez que se abre.
+</div>
+<h1>Raíz Fresca</h1>
+<h2>Propuesta final · Convocatoria <em>Sureste Innova: Ingeniería para el Desarrollo Sostenible</em></h2>
+<p><strong>Proyecto Integrador 2026 · Área temática: Agroindustria y Soberanía Alimentaria</strong>
+Mérida, Yucatán · 4 de diciembre de 2026
+Equipo de 6 · Licenciatura en Ingeniería de Software, Facultad de Matemáticas, UADY</p>
+<p>Repositorio: <a href="https://github.com/HectorBarrera13/innovacion">https://github.com/HectorBarrera13/innovacion</a> · Prototipo en línea: <a href="https://hectorbarrera13.github.io/innovacion/">https://hectorbarrera13.github.io/innovacion/</a> · Propuesta imprimible: <a href="https://hectorbarrera13.github.io/innovacion/propuesta.html">https://hectorbarrera13.github.io/innovacion/propuesta.html</a></p>
+<hr>
+<h2>Índice</h2>
+<ol>
+<li><a href="#1-resumen-ejecutivo">Resumen ejecutivo</a></li>
+<li><a href="#2-problema-y-su-v%C3%ADnculo-con-el-desarrollo-sostenible">Problema y su vínculo con el desarrollo sostenible</a><ul>
+<li>2.1 Origen y evidencia empírica · 2.2 Causas raíz · 2.3 Vínculo con los ODS · 2.4 Soluciones existentes y sus deficiencias</li>
+</ul>
+</li>
+<li><a href="#3-propuesta-de-proyecto-de-ingenier%C3%ADa-de-software">Propuesta de proyecto de ingeniería de software</a><ul>
+<li>3.1 Descripción de la solución · 3.2 Metodología de diseño · 3.3 Innovación tecnológica · 3.4 Arquitectura propuesta · 3.5 Metodología de desarrollo · 3.6 Calidad, accesibilidad y seguridad</li>
+</ul>
+</li>
+<li><a href="#4-an%C3%A1lisis-de-factibilidad-t%C3%A9cnica">Análisis de factibilidad técnica</a></li>
+<li><a href="#5-impacto-sostenible-y-mercado">Impacto sostenible y mercado</a></li>
+<li><a href="#6-plan-de-proyecto-y-roadmap">Plan de proyecto y roadmap</a></li>
+<li><a href="#7-equipo">Equipo</a></li>
+<li><a href="#8-anexos">Anexos</a></li>
+</ol>
+<ul>
+<li>Fuentes consultadas</li>
+</ul>
+<hr>
+<h2>1. Resumen ejecutivo</h2>
+<p><strong>Raíz Fresca</strong> es una aplicación web instalable (PWA) que guía a un hogar del sureste mexicano para diseñar, construir y mantener un cultivo hidropónico doméstico de bajo costo, sin exigir conocimientos de agronomía ni comprar sensores. A partir del espacio, la luz, el presupuesto <strong>y el agua de esa casa</strong>, recomienda una sola técnica viable entre cuatro (raíz flotante, NFT, torre vertical, subirrigación) y los cultivos que admite; después entrega un plan de tareas diario, diagnostica problemas a partir de síntomas, y mide el impacto en kilogramos cosechados, litros de agua y transporte evitado.</p>
+<p>El problema es local y está medido. En la encuesta aplicada por el equipo (n = 39, 27 de noviembre de 2026), <strong>el 36 % de los respondentes intentó cultivar algo comestible en casa y lo abandonó</strong>, y dentro de quienes respondieron por qué, la causa número uno fue <strong>el calor (44 %)</strong>; la segunda barrera para volver a intentar es <strong>&quot;no sé cómo&quot; (54 %)</strong> y la tercera el <strong>miedo a que la planta se muera (44 %)</strong>. En paralelo, <strong>el 82 % reporta sarro frecuente o esporádico en su vivienda</strong> — el acuífero kárstico de la península impone dureza y pH altos que bloquean nutrientes y obstruyen los sistemas. Las guías y aplicaciones disponibles están escritas para climas y aguas distintos, para perfiles técnicos, o dependen de hardware costoso: <strong>el 82 % de los encuestados nunca ha usado una aplicación de plantas</strong>, de modo que el problema no es solo de calidad del contenido sino de adopción.</p>
+<p>La solución no inventa la hidroponía: <strong>inventa la mediación</strong> entre la técnica y Mérida. Aportamos tres piezas de ingeniería. Primera, un <strong>motor de decisión calibrado con las dos variables que gobiernan la región</strong> (calor y sarro, 40 % del peso combinado) que además trata el agua como estrategia y no como destino: si la cisterna se llenó de lluvia, la torre que fue descartada en abril vuelve a ser la recomendada en julio. Segunda, un <strong>veredicto explicable en tres niveles</strong> —óptimo, &quot;puedes pero…&quot; con el eje exacto donde perdió, y &quot;no puede aquí&quot; con motivo duro o blando y su &quot;¿y si…?&quot;— cuyas razones se generan de las respuestas y no están escritas a mano. Tercera, un <strong>motor de diagnóstico de doble sentido</strong>: va del síntoma a la causa calibrada para agua dura y 38 °C, declara su nivel de confianza y escala ordenadamente (síntomas → foto → especialista humano) en lugar de fingir certeza.</p>
+<p>Todo ello opera <strong>sin sensores y sin depender de la nube</strong>: el conocimiento viaja dentro de la aplicación y el usuario mide con tiras reactivas de $60. No es una carencia sino una decisión de diseño con tres consecuencias verificables: funciona en una azotea sin señal, no tiene fragilidad electrónica que reparar, y escala a escuelas y municipios con presupuesto de papelería. La arquitectura propuesta es cliente–servidor con <strong>arquitectura limpia</strong>, donde el dominio es idéntico corriendo en el navegador o en el servidor: lo offline es una propiedad del diseño, no una fase del proyecto.</p>
+<p>La demanda está validada en interés y en precio: <strong>85 % se declara interesado (4 o 5 en una escala de 5, media 4.26)</strong>; <strong>82 % aceptaría gastar al menos $300 MXN en el sistema inicial</strong>, banda donde caen los kits híbridos de raíz flotante y subirrigación ($300–650 llave en mano); <strong>79 % pagaría una mensualidad</strong> y 46 % acepta $31 o más, lo que fija el plan premium en <strong>$39 MXN/mes</strong>. El modelo es freemium para hogares, con venta de kits híbridos e impresión 3D en partes críticas (2–3× más barato que un kit importado) y licencias institucionales para programas de agricultura urbana. La innovación es incremental y de aplicación: se protege por derechos de autor del código y la documentación (INDAUTOR), marca (Clases 09 y 42), Diseño Industrial por pieza impresa y <strong>secreto industrial sobre el contenido calibrado</strong> (perfiles de agua por zona, matriz cultivo×técnica y árbol de causas), que es el activo que crece medición a medición.</p>
+<p><strong>Visión de negocio:</strong> piloto de 20–30 hogares en Mérida y zona conurbada en el primer trimestre de 2027, con convenio escolar o municipal como palanca de distribución, y el panel agregado de la V16 como producto institucional.</p>
+<hr>
+<h2>2. Problema y su vínculo con el desarrollo sostenible</h2>
+<h3>2.1 Origen y evidencia empírica</h3>
+<p>Cultivar en casa en la península de Yucatán choca con dos condiciones que la literatura general de hidroponía no contempla como casos base:</p>
+<ul>
+<li><strong>Calor extremo.</strong> La solución nutritiva supera con facilidad los 28–30 °C en una azotea meridana. La literatura técnica especializada sitúa el riesgo entre 22 y 24 °C: por encima, el oxígeno disuelto cae y aparecen pudriciones de raíz (<em>Pythium</em>). Es decir, <strong>la franja de seguridad agronómica se rebasa a diario en nuestra región</strong>, y una recomendación calculada para climas templados falla aquí antes de que el usuario cometa un error.</li>
+<li><strong>Agua dura con sarro.</strong> El acuífero kárstico de la península, principal fuente de abastecimiento, presenta aguas con dureza, sólidos disueltos salinos y pH alto. En consecuencia el calcio obstruye goteros y boquillas, y el pH elevado bloquea nutrientes como el hierro, que se manifiesta como clorosis en las hojas nuevas.</li>
+</ul>
+<p><strong>Evidencia propia.</strong> El equipo diseñó y aplicó un cuestionario de 18 preguntas en Google Forms el 27 de noviembre de 2026, con 39 respuestas. Es una <strong>muestra de conveniencia</strong> —79 % del rango 18–24 años, levantada en una sola sesión de 47 minutos— y por lo tanto no es representativa de la población del sureste: la usamos como evidencia exploratoria que dimensiona el problema y el precio, no como estadística poblacional. El instrumento completo está en el Anexo C y los resultados agregados en la Anexo C.2.</p>
+<table>
+<thead>
+<tr>
+<th>Hallazgo</th>
+<th>Resultado</th>
+<th>Qué prueba</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Intentó cultivar algo comestible y <strong>lo abandonó</strong></td>
+<td><strong>14 de 39 · 36 %</strong></td>
+<td>El abandono es el problema central, no la falta de interés</td>
+</tr>
+<tr>
+<td>Causa reportada del fracaso (entre quienes respondieron, n = 27)</td>
+<td><strong>Calor 44 %</strong> · planta muerta 37 % · <strong>no sabía qué hacer 33 %</strong> · tiempo 26 % · plagas 19 % · agua 15 %</td>
+<td>La causa nº 1 es exactamente la variable que las guías genéricas ignoran</td>
+</tr>
+<tr>
+<td>Barreras para empezar</td>
+<td><strong>No sé cómo 54 %</strong> · miedo a que se muera 44 % · tiempo 41 % · <strong>costo solo 13 %</strong></td>
+<td>El cuello de botella es de guía y confianza, no de dinero</td>
+</tr>
+<tr>
+<td>Sarro en la vivienda</td>
+<td><strong>Frecuente 62 % + a veces 21 % = 82 %</strong></td>
+<td>El agua dura es una experiencia cotidiana, no un dato técnico exótico</td>
+</tr>
+<tr>
+<td>Fuente de agua (respuesta múltiple)</td>
+<td>Red pública 85 % · pozo 38 % · garrafón 28 % · pipa 3 %</td>
+<td>El usuario promedio no trata su agua: necesita que el software sepa qué agua es</td>
+</tr>
+<tr>
+<td>Conocimiento de hidroponía</td>
+<td>62 % la conoce pero <strong>no sabe cómo funciona</strong> · 28 % nunca la oyó · 10 % sí la entiende</td>
+<td>Hay interés sin método: el segmento está intacto</td>
+</tr>
+<tr>
+<td>Uso previo de aplicaciones de plantas</td>
+<td><strong>82 % nunca ha usado ninguna</strong></td>
+<td>Las soluciones actuales no penetran; la barrera es también de adopción</td>
+</tr>
+<tr>
+<td>Dónde busca información</td>
+<td>Redes 54 % · YouTube 51 % · internet general 41 % · apps 28 % · IA 3 %</td>
+<td>Define el canal de adquisición (§5.4)</td>
+</tr>
+<tr>
+<td>Interés en cultivar comida en casa</td>
+<td><strong>85 % calificó 4 o 5</strong> (media 4.26 sobre 5)</td>
+<td>Demanda latente clara</td>
+</tr>
+<tr>
+<td>Disposición a pagar el sistema inicial</td>
+<td><strong>≥ $600: 64 % · ≥ $300: 82 % · &lt; $300: 18 %</strong></td>
+<td>Cobertura económica de los kits híbridos (§5.4)</td>
+</tr>
+<tr>
+<td>Disposición a pagar mensual</td>
+<td><strong>79 % pagaría algo · 46 % ≥ $31 · 21 % nada</strong></td>
+<td>Fija el precio del plan premium en $39 MXN/mes</td>
+</tr>
+</tbody></table>
+<p>Dos limitaciones del instrumento se declaran abiertamente porque afectan al diseño: <strong>(a)</strong> no incluyó la opción &quot;cisterna / agua de lluvia&quot;, que es la estrategia hídrica yucateca por excelencia y la que el algoritmo usa para re-eligibilizar técnicas (§3.3); <strong>(b)</strong> no registró municipio ni zona, así que no se puede cruzar interés × dureza observada del agua. Ambos campos se incorporan al instrumento del piloto.</p>
+<h3>2.2 Causas raíz</h3>
+<ol>
+<li><strong>Contenido descalibrado.</strong> La información disponible está escrita para perfiles técnicos, otros climas y otras aguas. El principiante no tiene cómo traducirla a su balcón y su llave; en la encuesta, &quot;no sé qué hacer&quot; aparece en 33 % de los fracasos.</li>
+<li><strong>Dependencia de hardware.</strong> Las soluciones que sí acompañan el cuidado lo hacen con sensores de conductividad y pH, suscripción y dispositivos propietarios, lo que excluye a quien empieza con menos de $1,000 MXN y vive en un departamento de 30 m².</li>
+<li><strong>Ceguera ante el fallo inminente.</strong> El usuario no tiene cómo reconocer a tiempo que algo va mal (pH, oxígeno, temperatura de la solución, estrés por calor): descubre el problema cuando la planta ya está dañada y abandona. El 44 % que respondió &quot;miedo a que se muera&quot; está describiendo exactamente esta causa anticipada.</li>
+</ol>
+<h3>2.3 Vínculo con el desarrollo sostenible</h3>
+<table>
+<thead>
+<tr>
+<th>ODS</th>
+<th>Cómo contribuye Raíz Fresca</th>
+<th>Evidencia medible</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>ODS 2 · Hambre cero</strong></td>
+<td>Autoconsumo verificable de hortalizas frescas en hogares sin experiencia agrícola</td>
+<td>kg cosechados por hogar piloto; % que logra primera cosecha</td>
+</tr>
+<tr>
+<td><strong>ODS 6 · Agua limpia</strong></td>
+<td>Hidroponía doméstica de circuito cerrado o estático frente a riego en suelo; y decisiones de tratamiento del agua informadas (incluida la nota de desperdicio de la ósmosis inversa)</td>
+<td>litros por kg producido frente al cultivo en tierra del control</td>
+</tr>
+<tr>
+<td><strong>ODS 12 · Producción y consumo responsables</strong></td>
+<td>Kits híbridos sobre botes, PVC y cubos reciclados; consumo de lo propio reduce empaque y transporte</td>
+<td>% de piezas de un kit provenientes de material reutilizado; km evitados</td>
+</tr>
+<tr>
+<td><strong>ODS 13 · Acción por el clima</strong></td>
+<td>El calor deja de ser motivo de abandono: la app recomienda por tolerancia térmica y ajusta tareas a la temperatura del día</td>
+<td>temperatura de solución registrada y % de cultivos que sobreviven al periodo Mar–May</td>
+</tr>
+</tbody></table>
+<p>La contribución ambiental y social <strong>se mide contra un control propio</strong>, no se asume: el plan incluye una azotea de prueba contra una maceta de control en tierra (§4.2 y §5.2).</p>
+<h3>2.4 Soluciones existentes y sus deficiencias</h3>
+<p>Se revisaron aplicaciones comerciales, proyectos académicos y el arte patente cercano (Anexo A). Los resultados son de orientación y se verificaron en fichas públicas.</p>
+<table>
+<thead>
+<tr>
+<th>Solución</th>
+<th>Enfoque</th>
+<th>Deficiencia frente a Raíz Fresca</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Rise Gardens</strong></td>
+<td>Jardín hidropónico con app; según su ficha, sensores de conductividad y pH y algoritmo de nutrientes</td>
+<td>Depende de hardware propietario; sin adaptación al agua ni al clima del sureste; costo de entrada alto</td>
+</tr>
+<tr>
+<td><strong>Hydro Coach, Hydropeasy</strong></td>
+<td>Acompañamiento general de hidroponía</td>
+<td>Contenido genérico: no recalcula según dureza efectiva ni temperatura regional</td>
+</tr>
+<tr>
+<td><strong>Grow Journal y apps de identificación de plantas</strong></td>
+<td>Diagnóstico visual universal</td>
+<td>Base de conocimiento de plagas y deficiencias sin contexto de solución nutritiva ni agua dura; el diagnóstico no se conecta con acciones de manejo del sistema</td>
+</tr>
+<tr>
+<td><strong>Proyectos académicos de monitoreo con sensores</strong></td>
+<td>Adquisición de pH/EC desde Arduino/ESP32</td>
+<td>Requieren armar electrónica; orientados a investigación, no al principiante</td>
+</tr>
+<tr>
+<td><strong>Guías y videos en línea</strong></td>
+<td>Contenido abundante y gratuito</td>
+<td>Sin personalización de sistema, cultivo, zona ni diagnóstico; sin seguimiento</td>
+</tr>
+<tr>
+<td><strong>Arte patente cercano</strong> (US9603316B1, US11825784B1, CN112464763A, JPWO2001091540A1)</td>
+<td>Control y monitoreo automatizado de entornos hidropónicos, con sensores, nube e IA</td>
+<td>Suponen infraestructura instrumentada; <strong>no resuelven el caso de un usuario sin sensores que necesita una decisión explicada</strong></td>
+</tr>
+</tbody></table>
+<p><strong>Conclusión del estado de la técnica.</strong> No apareció una solución que combine (i) recomendación de técnica con calibración regional de agua y calor, (ii) operación sin sensores ni suscripción obligatoria, y (iii) diagnóstico con escalonamiento hacia el especialista humano. Es un hallazgo de orientación y <strong>no constituye dictamen de libertad de operación</strong>: el diferencial reivindicable es la regla de decisión y el contenido calibrado, no los principios agronómicos ni las técnicas, que son conocidos.</p>
+<hr>
+<h2>3. Propuesta de proyecto de ingeniería de software</h2>
+<h3>3.1 Descripción de la solución</h3>
+<p>Raíz Fresca entrega cuatro funciones encadenadas, materializadas en 17 vistas especificadas (V1–V16 más la home de cultivos V17): <strong>V1–V11 y V17 son funcionales</strong> en el prototipo navegable —incluido el motor de decisión, que corre en el navegador sobre datos ilustrativos— y V12–V16 se presentan como maqueta etiquetada &quot;Función planificada&quot;.</p>
+<table>
+<thead>
+<tr>
+<th>Función</th>
+<th>Qué hace el software</th>
+<th>Cómo funciona para el usuario</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>1. Diseño guiado</strong></td>
+<td>Un motor de reglas de tres fases (filtros duros → puntuación ponderada → veredicto) sobre cuatro técnicas y un catálogo de cultivos</td>
+<td>Arranca con la <strong>pregunta puerta</strong> (¿ya sabes qué sembrar?) y según el modo recorre 5 o 6 pasos: zona y agua con su tratamiento, lugar y área, luz, altura libre, presupuesto y dedicación, cultivos. Recibe el veredicto en tres niveles con 2–3 razones generadas</td>
+</tr>
+<tr>
+<td><strong>2. Acompañamiento diario</strong></td>
+<td>Genera y reordena tareas a partir de la etapa del cultivo, la temperatura declarada y el perfil de agua</td>
+<td>&quot;Hoy&quot;: 3–5 tareas de 5 minutos, alerta de calor, medidor y semáforo accesible al registrar pH y temperatura</td>
+</tr>
+<tr>
+<td><strong>3. Diagnóstico</strong></td>
+<td>Árbol de síntomas con causa probable y nivel de confianza; escalera hacia la foto y hacia el especialista</td>
+<td>Responde dónde, cómo y cuánto tiempo; recibe qué hacer <strong>en orden</strong>, con la medición primero antes que la compra</td>
+</tr>
+<tr>
+<td><strong>4. Impacto</strong></td>
+<td>Acumula cosechas, litros y km evitados; los compara con la compra en supermercado</td>
+<td>Registro de cosecha → métricas visibles → base del argumento de retención</td>
+</tr>
+</tbody></table>
+<p>Cuatro flujos end-to-end recorren la app: <strong>A</strong> primer uso (registro → agua → wizard → veredicto → materiales → plan), <strong>B</strong> día a día (tarea → medición → semáforo → sugerencia), <strong>C</strong> algo va mal (síntomas → causa → foto → alta al plan), <strong>D</strong> cosecha (registro → impacto actualizado).</p>
+<p><strong>Entradas del algoritmo (10 variables).</strong> Modo A/B/C, cultivos, lugar, área, altura libre, horas de sol (y si hay sombra de tarde), presupuesto, dedicación, dureza y pH por zona, y fuente/tratamiento del agua. El lugar define el <strong>ajuste de calor</strong>: interior anula el estrés térmico, patio y azotea castigan los sistemas de película delgada de agua. La variable de agua define la <strong>dureza efectiva</strong> que consume el eje de sarro: la misma entrada produce otro veredicto si la casa usa cisterna de lluvia, acidifica u ósmosis inversa — y, si el agua buena es estacional, el resultado cambia con el mes.</p>
+<p><strong>Salida:</strong> <code>{ óptima, posibles[], descartadas[], cultivos_por_técnica{}, razones[], confianza, franja }</code>. Las razones se generan de los gatilladores (filtro duro disparado, eje dominante, mitigación por tratamiento), no de textos fijos por pantalla; cada descarte distingue motivo <strong>duro</strong> de <strong>blando</strong> y trae su &quot;¿y si…?&quot; cuando existe.</p>
+<p><strong>Home de cultivos (V17).</strong> Quinta pestaña de la barra: grid del catálogo filtrable por temporada del mes, dificultad, compatibilidad con el sistema recomendado y tolerancia al calor. Es la contracara del Modo B —quien entra sin saber qué sembrar recibe la lista como resultado— y la pantalla donde el catálogo calibrado se hace visible.</p>
+<h3>3.2 Evidencia de metodología de diseño (Design Thinking)</h3>
+<table>
+<thead>
+<tr>
+<th>Fase</th>
+<th>Qué hizo el equipo</th>
+<th>Entregable verificable</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Empatizar</strong></td>
+<td>Cuestionario propio a 39 personas (27-nov-2026, 18 preguntas) y sesiones de observación en viviendas del equipo</td>
+<td>Instrumento y resultados agregados (Anexo C)</td>
+</tr>
+<tr>
+<td><strong>Definir</strong></td>
+<td>Tres causas raíz (§2.2) y un buyer persona compuesto —&quot;Daniela&quot;, 29 años, departamento con balcón de 1 m², quiere lechuga, cilantro y chile, no tiene tiempo ni conocimiento—</td>
+<td><code>especificacion-de-la-interfaz</code> §6; nota: el perfil es compuesto y no corresponde a una persona real</td>
+</tr>
+<tr>
+<td><strong>Idear</strong></td>
+<td>Sesiones de lluvia de ideas; descarte explícito de alternativas: catálogo de plantas sin acompañamiento, app con sensores IoT, marketplace de insumos</td>
+<td>Actas de sesión y decisión de alcance registrada</td>
+</tr>
+<tr>
+<td><strong>Prototipar</strong></td>
+<td>Especificación de 16 vistas con estados vacíos, de error, sin conexión y de confianza baja; sistema visual completo; prototipo navegable en PWA estática</td>
+<td>Vistas V1–V11 y V17 funcionales, con el motor de decisión implementado en <code>js/motor.js</code> sobre datos ilustrativos</td>
+</tr>
+<tr>
+<td><strong>Probar</strong></td>
+<td>Recorrido de los cuatro flujos y de los casos de prueba del algoritmo, ahora automatizados; prueba con usuarios y validación agronómica previstas en el piloto (§5.2)</td>
+<td>Plan de verificación (§4.5) y 52 pruebas en CI</td>
+</tr>
+</tbody></table>
+<h3>3.3 Innovación tecnológica</h3>
+<p>La innovación no es la hidroponía: es <strong>obligar a la técnica a pasar por el filtro de la península antes de llegar a tus manos</strong>. Siete componentes, ordenados por peso técnico:</p>
+<ol>
+<li><strong>Variables locales con peso propio.</strong> Calor y sarro suman 40 % de la ponderación combinada, no son notas al pie de una guía templada.</li>
+<li><strong>Agua como estrategia, no como destino.</strong> El sistema entiende qué haces con tu agua y recalcula: la torre descartada en abril vuelve a ser la recomendada en julio cuando la cisterna se llenó de lluvia. La estacionalidad del veredicto es un caso raro de recomendación con fecha de vencimiento.</li>
+<li><strong>Punto de inflexión doble.</strong> Funciona en ambos sentidos: quien sabe qué sembrar recibe el sistema, y quien no sabe recibe primero el sistema y <strong>el cultivo es el resultado</strong>. La misma inversión gobierna el diagnóstico: del síntoma a la causa.</li>
+<li><strong>Veredicto explicable en tres niveles.</strong> En lugar de una receta caja-negra, una decisión transparentable que enseña a elegir, con razones generadas de las respuestas del usuario y no escritas a mano.</li>
+<li><strong>Motor de diagnóstico con escalera de evidencia.</strong> Causa probable calibrada localmente (clorosis férrica bloqueada por pH 7.6, pudrición por temperatura de solución, puntas quemadas por exceso de nutriente en agua dura), con tres niveles de confianza, acciones siempre iniciadas por medir antes que gastar, y una salida diseñada hacia el vivero o el centro de extensión cuando la certeza cae. La foto entra como segundo testigo, no como oráculo.</li>
+<li><strong>Kit híbrido, no máquina.</strong> Se imprime en 3D solo donde la impresión aporta funcionalidad —canastillas, tapas, colectores, collarines— sobre botes de purificadora, PVC de obra y cubos reciclados: 2–3× más barato que un kit importado, grado alimenticio exigido únicamente donde toca solución, y piezas individuales (no conjuntos obvios) protegibles como Diseño Industrial.</li>
+<li><strong>Activo de datos regional.</strong> Perfiles de agua por zona, ventanas de siembra del calendario sureño, matriz cultivo×técnica calibrada y árbol de síntomas de agua dura: información que no existe en ninguna app genérica en español y que se realimenta medición a medición.</li>
+</ol>
+<p><strong>Nivel de madurez tecnológica.</strong> Siguiendo la escala de niveles de readiness tecnológico: <strong>TRL 4</strong> en el núcleo —el motor de decisión y el árbol de diagnóstico están implementados en el prototipo sobre calibración ilustrativa, con 16 casos de prueba automatizados en CI, y la interfaz corre como PWA navegable— y <strong>TRL 3</strong> en las dos capacidades dependientes de terceros: el diagnóstico por imagen y los perfiles de agua finos por zona. El diseño reduce esa exposición deliberadamente: la aplicación funciona sin foto y con el usuario midiendo su propia agua.</p>
+<p><strong>Vinculación con propiedad industrial.</strong> La tabla completa está en el Anexo A.3: derechos de autor del código y la documentación (INDAUTOR, inmediato); marca en Clases 09 y 42 (búsqueda de disponibilidad en SASI como prerrequisito); Diseño Industrial por pieza impresa clave, condicionado a pedido real; modelo de utilidad descartado por ahora; y <strong>secreto industrial sobre ponderaciones, matriz y árbol de causas</strong> — el contenido que constituye la ventaja real y que no se publica.</p>
+<h3>3.4 Arquitectura propuesta</h3>
+<p>Se propone un <strong>sistema cliente–servidor monolítico modular con arquitectura limpia</strong>. La decisión estructural central es esta: <strong>el dominio (entidades y reglas de decisión) no conoce la red</strong>. Por eso el mismo núcleo puede instanciarse dentro del navegador —modo autónomo, cero conectividad— o dentro del servicio —modo plataforma, cuentas y paneles institucionales—. Lo offline-first no es una fase del proyecto ni una limitación del prototipo: es una <strong>propiedad de la arquitectura</strong>, garantizada por la regla de dependencia.</p>
+<div class="mermaid">flowchart TB
+    subgraph CLIENTE["Cliente — PWA (mismo artefacto en ambos modos)"]
+      direction TB
+      UI["Capa de presentación<br/>Vistas V1–V16 · navegación · estados"]
+      APP["Capa de aplicación<br/>Casos de uso: Onboarding · RecomendarTecnica ·<br/>GenerarPlan · Diagnosticar · RegistrarMedicion · CalcularImpacto"]
+      DOM["<b>Capa de dominio (puro, sin dependencias externas)</b><br/>Entidades: Técnica, Cultivo, PerfilAgua, Medicion, Sintoma, Causa, PlanTarea<br/>Reglas: filtros duros · puntuación · veredicto · generador de razones · árbol de diagnóstico"]
+      UI --> APP --> DOM
+      DOM -. implementa .-> PU
+      PU["Puertos<br/>RepositorioConocimiento · RepositorioMediciones ·<br/>ServicioClima · MotorVision · Sincronizacion"]
+    end
+    subgraph ADAPT["Adaptadores de infraestructura"]
+      IDB[("IndexedDB<br/>perfil, mediciones, plan<br/>(persistencia local)")]
+      API["REST API FastAPI<br/>cuentas · contenido actualizado ·<br/>panel institucional"]
+      PG[("PostgreSQL<br/>usuarios, zonas, perfiles de agua,<br/>mediciones, casos cerrados")]
+      WX["Servicio meteorológico externo"]
+      VIS["Modelo de visión<br/>diagnóstico por foto"]
+    end
+    PU --> IDB
+    PU -->|solo con señal| API
+    API --> PG
+    API --> WX
+    API --> VIS
+</div>
+<table>
+<thead>
+<tr>
+<th>Capa</th>
+<th>Decisión</th>
+<th>Justificación técnica</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Dominio</strong></td>
+<td>Núcleo sin dependencias de I/O —hoy <code>js/motor.js</code> en JavaScript plano, portable a TypeScript sin reescribir lógica— con motor de selección de 3 fases y árbol de diagnóstico como funciones puras sobre un <code>RepositorioConocimiento</code></td>
+<td>Determinismo y testabilidad: los 16 casos de prueba del algoritmo se ejecutan sin navegador ni red. Es el activo protegido como secreto industrial</td>
+</tr>
+<tr>
+<td><strong>Aplicación</strong></td>
+<td>Casos de uso orquestadores, con cola de salida para escrituras diferidas</td>
+<td>Permite que el usuario complete el día sin señal y que la sincronización sea un evento posterior, no un requisito</td>
+</tr>
+<tr>
+<td><strong>Presentación</strong></td>
+<td><strong>PWA</strong> instalable, HTML/CSS/JS sin dependencias pesadas, service worker con caché del <em>app shell</em> y arranque en cascada; responsive móvil primero (390 px) con barra lateral en escritorio</td>
+<td>Una sola base de código para todos los teléfonos, sin tienda de aplicaciones, sin suscripción, usable en gama baja. El prototipo actual ya opera así</td>
+</tr>
+<tr>
+<td><strong>Persistencia local</strong></td>
+<td>IndexedDB (vía capa fina sobre <code>IDBFactory</code>) para perfil, mediciones, tareas y casos de diagnóstico</td>
+<td>Cumple la promesa de privacidad por diseño: los datos personales no salen del dispositivo salvo consentimiento explícito</td>
+</tr>
+<tr>
+<td><strong>Servicio</strong></td>
+<td><strong>FastAPI (Python)</strong> en un <strong>monolito modular</strong> con los mismos seis módulos de dominio: perfiles, diseño, cuidado, diagnóstico, impacto, notificaciones</td>
+<td>Un equipo de seis y un periodo corto no justifican microservicios: costos operativos y de coordinación altos, superficie de fallo mayor. Los límites internos de módulo permiten extraer un servicio cuando haya carga real</td>
+</tr>
+<tr>
+<td><strong>Base de datos</strong></td>
+<td><strong>PostgreSQL</strong> relacional (usuarios, zonas, perfiles de agua, cultivos, técnicas, mediciones, diagnósticos cerrados)</td>
+<td>El modelo es relacional por naturaleza (matriz cultivo×técnica, perfiles por zona) y las consultas del panel institucional son agregaciones</td>
+</tr>
+<tr>
+<td><strong>Contenido</strong></td>
+<td>Base de conocimiento versionada, servida como paquete firmado con marca de versión y caducidad</td>
+<td>Es el mecanismo por el que la app offline recibe calibraciones nuevas sin actualizar el código</td>
+</tr>
+<tr>
+<td><strong>Foto e IA</strong></td>
+<td>Servicio externo de visión, detrás de cuota y solo en confianza media/baja</td>
+<td>Costo marginal controlado, y el fallback determinista ya existe: sin red o sin modelo, el árbol de síntomas responde igual</td>
+</tr>
+<tr>
+<td><strong>Clima</strong></td>
+<td>API pública de pronóstico (CONAGUA/open data o proveedor equivalente) con degradación elegante</td>
+<td>Ajusta tareas al día; si falla, la app usa el clima declarado por el usuario</td>
+</tr>
+<tr>
+<td><strong>Notificaciones</strong></td>
+<td>Web Push; correo solo opcional</td>
+<td>No se depende de un tercero de mensajería pagada</td>
+</tr>
+</tbody></table>
+<p><strong>Decisiones que podrían parecer obvias y no lo son.</strong> (a) React no es un requisito: el dominio es portable y la migración de la vista es incremental. (b) No se usa IoT ni sensores: la superficie de fallo de un dispositivo electrónico en un patio con 45 °C y sin soporte técnico supera su beneficio. (c) La nube es <strong>opcional en el modo mínimo</strong>: el servidor existe para cuentas, sincronización multi-dispositivo, contenido fresco y panel institucional, no para que la app funcione.</p>
+<h3>3.5 Metodología de desarrollo</h3>
+<p><strong>Scrum ligero adaptado a un equipo estudiantil de seis integrantes y a un calendario de entrega corto</strong>, con sprints de una semana y tablero en GitHub Projects:</p>
+<ul>
+<li><strong>Roles.</strong> Product owner (producto y comunicación), Scrum master implícito en el PO, un responsable por módulo de arquitectura y un rol de apoyo cruzado; bitácora individual por integrante como evidencia de contribución (§7).</li>
+<li><strong>Ceremonias.</strong> Planeación al inicio del sprint con definición de <em>hecho</em> (<em>definition of done</em>) por historia; reunión diaria de 10 minutos; revisión al cierre con demostración grabada; retrospectiva con acciones.</li>
+<li><strong>Control de versiones y calidad.</strong> Ramas por rama de trabajo y <em>pull request</em> obligatorio con revisión entre integrantes antes de fusionar a <code>main</code>; <strong>integración continua en GitHub Actions</strong> con tres trabajos —contratos de contenido y enlaces, accesibilidad, y publicación— descritos en §3.6; el prototipo se publica automáticamente a GitHub Pages en cada fusión a <code>main</code>, de modo que siempre existe una URL demostrable.</li>
+<li><strong>Registro de evidencia.</strong> Cada sprint cierra con un hito verificable: especificación, vistas funcionales, casos de prueba en verde o kit modelado. El histórico de commits y las ejecuciones de CI quedan públicos en el repositorio como evidencia de proceso.</li>
+</ul>
+<h3>3.6 Calidad, accesibilidad y seguridad</h3>
+<table>
+<thead>
+<tr>
+<th>Práctica</th>
+<th>Herramienta</th>
+<th>Estado en el repositorio</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Casos de prueba del algoritmo</strong> (A1–C3 de selección y D1–D4 de diagnóstico, con el control &quot;misma agua, otro mes&quot; y el control &quot;agua blanda → otra causa&quot;)</td>
+<td><code>node:test</code> sobre <code>js/motor.js</code> — 18 pruebas</td>
+<td>✅ corriendo en CI (<code>calidad › dominio</code>)</td>
+</tr>
+<tr>
+<td>Contratos del contenido calibrado (16 cultivos con categoría, ventana y matriz; 4 técnicas con perfil completo; pesos que suman 1; tratamientos con su letra chica)</td>
+<td><code>node:test</code> sobre <code>js/data.js</code> — 13 pruebas</td>
+<td>✅ corriendo en CI</td>
+</tr>
+<tr>
+<td>Integridad de enlaces internos y del <em>app shell</em> cacheado</td>
+<td><code>node:test</code> contrastando contra el índice de git — 4 pruebas</td>
+<td>✅ corriendo en CI</td>
+</tr>
+<tr>
+<td>Accesibilidad: contraste AA calculado sobre la paleta, semáforo con patrón triple, <code>aria-label</code> en controles de ícono, zoom no bloqueado, regiones semánticas</td>
+<td><code>node:test</code> (<code>tests/accesibilidad.test.mjs</code>) — 7 pruebas</td>
+<td>✅ corriendo en CI (<code>calidad › accesibilidad</code>)</td>
+</tr>
+<tr>
+<td>Humo de vistas: las 17 rutas renderizan sin error y el veredicto muestra los tres niveles</td>
+<td><code>node:test</code> con DOM mínimo — 10 pruebas</td>
+<td>✅ corriendo en CI</td>
+</tr>
+<tr>
+<td>Validación de marcado y de enlaces del sitio</td>
+<td><code>html-validate</code>, <code>linkinator</code></td>
+<td>✅ corriendo en CI</td>
+</tr>
+<tr>
+<td>Escaneo automatizado con <code>axe-core</code> sobre las vistas renderizadas</td>
+<td><code>pa11y-ci</code> o <code>@axe-core/playwright</code></td>
+<td>🔜 Sprint 3 (complementa, no reemplaza la autoevaluación documentada)</td>
+</tr>
+<tr>
+<td>Pruebas de flujo de usuario (Flujos A, B, C y D) en navegador real</td>
+<td>Playwright</td>
+<td>🔜 Sprint 3</td>
+</tr>
+<tr>
+<td>Presupuestos de desempeño y de PWA (modo sin conexión medido)</td>
+<td>Lighthouse CI</td>
+<td>🔜 Sprint 4</td>
+</tr>
+<tr>
+<td>Persistencia local</td>
+<td>IndexedDB</td>
+<td>🔴 No implementada: el prototipo es de sesión y no conserva datos al recargar, como advierte el propio aviso de la app</td>
+</tr>
+<tr>
+<td>Privacidad por diseño</td>
+<td>Minimización (perfil, zona, agua), aviso en V1 con consentimiento, LFPDPPP</td>
+<td>Criterio de aceptación de las vistas de captura</td>
+</tr>
+<tr>
+<td>Seguridad</td>
+<td>HTTPS obligatorio, sin credenciales en el cliente, cuota por usuario en el servicio de visión</td>
+<td>Revisión en <em>pull request</em></td>
+</tr>
+<tr>
+<td>Nota de contención agronómica</td>
+<td>Aviso &quot;orienta, no reemplaza a una persona experta&quot; en diagnóstico y nutrientes</td>
+<td>Criterio de aceptación de V5, V9 y V11</td>
+</tr>
+</tbody></table>
+<p><strong>Total: 52 pruebas en verde en cada <em>pull request</em></strong> (ver pestaña Actions del repositorio).
+La columna ✅ es verificable en las ejecuciones; 🔜 y 🔴 son compromiso de ingeniería y declaración de límite, no evidencia actual.</p>
+<hr>
+<h2>4. Análisis de factibilidad técnica</h2>
+<h3>4.1 Madurez por componente</h3>
+<table>
+<thead>
+<tr>
+<th>Componente</th>
+<th>Madurez de la tecnología</th>
+<th>Riesgo técnico</th>
+<th>Factibilidad</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Motor de selección y veredicto</td>
+<td>Algoritmo determinista sobre datos calibrados: sin dependencias exóticas</td>
+<td>Medio, y es de <strong>contenido</strong>, no de software</td>
+<td><strong>Alta</strong>: ya especificado en tres fases con pseudocódigo y casos de prueba</td>
+</tr>
+<tr>
+<td>Motor de diagnóstico por síntomas</td>
+<td>Árbol de reglas clásico</td>
+<td>Medio: cobertura de combinaciones</td>
+<td><strong>Alta</strong>: flujo navegable; la ampliación de reglas es trabajo de contenido</td>
+</tr>
+<tr>
+<td>PWA offline-first</td>
+<td>Estándares maduros (service worker, Cache API, IndexedDB, Web App Manifest)</td>
+<td>Bajo</td>
+<td><strong>Alta</strong>: ya demostrado en el prototipo</td>
+</tr>
+<tr>
+<td>Perfiles de agua por zona</td>
+<td>Datos públicos de CONAGUA/INEGI/JMIA + medición propia</td>
+<td><strong>Alto</strong>: falta alcalinidad (KH) por zona, de la que depende el consumo de ácido</td>
+<td><strong>Media</strong>: se degrada con entrada manual por tiras reactivas</td>
+</tr>
+<tr>
+<td>Diagnóstico por foto</td>
+<td>Modelos de visión públicos y APIs comerciales maduras en términos generales, <strong>no</strong> para el caso específico de deficiencias nutricionales por agua dura</td>
+<td><strong>Alto</strong>: precisión no validada en nuestro dominio</td>
+<td><strong>Condicionada</strong>: se entrega como función opcional detrás de un respaldo determinista</td>
+</tr>
+<tr>
+<td>Notificaciones y clima</td>
+<td>APIs estándar</td>
+<td>Bajo</td>
+<td><strong>Alta</strong></td>
+</tr>
+<tr>
+<td>Kit híbrido impreso en 3D</td>
+<td>Impresión FDM con PETG y ASA</td>
+<td>Medio: certificado de grado alimenticio del filamento, fluencia a 40–45 °C al sol</td>
+<td><strong>Alta</strong>: tres kits modelados; dos con rediseños identificados</td>
+</tr>
+</tbody></table>
+<p><strong>Lectura honesta de la viabilidad.</strong> Ninguna función esencial del producto depende de una tecnología que hoy no exista o no sea alcanzable: la recomendación, el plan de tareas y el diagnóstico por síntomas funcionan con componentes de madurez alta y con datos que el usuario puede aportar manualmente. Las dos áreas de incertidumbre —agua por zona y foto— están deliberadamente en el borde del sistema, no en el centro, de modo que su fracaso degrada la experiencia sin invalidar la promesa de valor.</p>
+<h3>4.2 Evidencia técnica ya construida</h3>
+<ul>
+<li><strong>Prototipo navegable V1–V11 y V17</strong> en PWA estática, instalable, con service worker y modo sin conexión demostrable; los flujos A, B, C y D son transitables de punta a punta.</li>
+<li><strong>Motor de decisión implementado y probado</strong>: filtros duros, puntuación con pesos por modo, veredicto de tres niveles con razones generadas por gatillador, agua como variable estacional y diagnóstico que consume el contexto del perfil y de la última medición. Los <strong>16 casos de prueba</strong> de la especificación (12 de selección, 4 de diagnóstico) corren automatizados en CI, incluidos los dos controles que prueban que la calibración importa: misma entrada con agua blanda da otra causa, y la torre descartada en abril sube a la recomendación en julio con la cisterna llena.</li>
+<li><strong>Catálogo de 22 cultivos</strong> con ventanas de siembra de la región y matriz de compatibilidad con las cuatro técnicas.</li>
+<li><strong>Tres kits modelados</strong> con fuente paramétrica OpenSCAD, STL por pieza y ensamble STEP, más la especificación de diseño del cuarto kit; hallazgos de rediseño documentados (colector NFT desmontable y luces ≥3 mm contra el sarro, plato-ducha de torre Ø8 desmontable, estándar único de canastilla Ø50).</li>
+<li><strong>Plan de validación empírica</strong> en curso: azotea de prueba contra maceta de control, midiendo temperatura de sustrato y de solución al mediodía.</li>
+<li><strong>Sistema visual y accesibilidad</strong> definidos y verificados en CI: paleta con ratio de contraste calculado (todos los pares de texto ≥ 4.5:1), semáforo con patrón triple, zoom no bloqueado, <code>aria-label</code> en controles de ícono y estados obligatorios por vista.</li>
+</ul>
+<h3>4.3 Riesgos y mitigaciones</h3>
+<table>
+<thead>
+<tr>
+<th>Riesgo</th>
+<th>Prob.</th>
+<th>Impacto</th>
+<th>Mitigación</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Recomendación agronómica incorrecta (dosis, pH)</td>
+<td>Media</td>
+<td>Alto: daña el cultivo y la confianza</td>
+<td>Base de conocimiento con fuente citada, revisión con persona especialista, recomendaciones conservadoras y aviso de verificación obligatorio</td>
+</tr>
+<tr>
+<td>Diagnóstico por foto impreciso</td>
+<td>Alta</td>
+<td>Medio</td>
+<td>Comenzar por síntomas; la foto es segundo testigo con etiqueta de confianza; medición de error contra criterio experto en el piloto</td>
+</tr>
+<tr>
+<td>Faltan datos confiables de agua por zona (KH)</td>
+<td>Media</td>
+<td>Medio</td>
+<td>Entrada manual con tiras reactivas; perfiles con fuente citada; muestreo en el piloto</td>
+</tr>
+<tr>
+<td>Abandono del usuario</td>
+<td>Media</td>
+<td>Alto: es el problema que pretendemos resolver</td>
+<td>Tareas de 5 minutos, progreso visible, diagnóstico temprano, alerta de calor del día</td>
+</tr>
+<tr>
+<td>El contenido del motor es extraíble del paquete distribuible</td>
+<td><strong>Alta</strong></td>
+<td>Medio</td>
+<td>Aceptado por diseño: el valor protegible es el <strong>contenido vivo</strong> (perfiles por zona, matriz, árbol realimentado) servido versionado y fechado, no la expresión del código; depósito INDAUTOR, marca y Diseño Industrial por pieza como capas adicionales. Ver §8 Anexo A.3</td>
+</tr>
+<tr>
+<td>Carga de trabajo del equipo en periodo académico</td>
+<td>Media</td>
+<td>Medio</td>
+<td>Alcance mínimo demostrable, división por módulos, sprints cortos con entregables verificables y CI que detecta regresiones</td>
+</tr>
+<tr>
+<td>Costo de la capa de IA</td>
+<td>Baja</td>
+<td>Bajo</td>
+<td>Uso acotado a la foto, cuota en el plan gratuito, respaldo determinista</td>
+</tr>
+<tr>
+<td>Endurecimiento prematuro del precio del kit</td>
+<td>Media</td>
+<td>Medio</td>
+<td>Rangos estimados con validación documental: cotización local formal del BOM antes del piloto</td>
+</tr>
+</tbody></table>
+<h3>4.4 Recursos</h3>
+<p>Infraestructura sin costo para el alcance actual: GitHub Pages para el cliente, un contenedor pequeño y PostgreSQL administrado en nivel gratuito para el piloto, y consumo por llamada del servicio de visión limitado por cuota. El recurso dominante es el tiempo del equipo y la validación con una persona especialista en agronomía, que se prevé obtenga por vía institucional (UADY, CICIMEX o programa municipal), no por contratación.</p>
+<h3>4.5 Plan de verificación</h3>
+<p>El algoritmo ya está descrito como 16 casos de prueba con entrada y salida esperadas: 12 de selección (incluyendo el empate, la relajación de filtros, la mezcla imposible de cultivos y los tres escenarios de agua estacional) y 4 de diagnóstico (clorosis férrica con agua dura <strong>contra su control con agua blanda</strong>, pudrición con temperatura registrada, salida de confianza baja sin invención de causa y modulación del tiempo). El motor vive hoy en <code>js/motor.js</code>, separado de la vista, de modo que esos casos ya se ejecutan sin navegador; al migrar a TypeScript se conservan como suite de regresión del dominio.</p>
+<p>Lo que <strong>ya</strong> se verifica hoy en cada <em>pull request</em> son <strong>52 pruebas</strong> en total, además de <code>html-validate</code> y <code>linkinator</code> sobre el sitio: <strong>18</strong> del algoritmo (cubren los 16 casos de la especificación), <strong>13</strong> de contrato del contenido calibrado (catálogo, perfiles de agua con su coherencia sarro↔dureza, bandas ordenadas del semáforo, pesos que suman uno, letra chica de cada tratamiento), <strong>10</strong> de humo de vistas (las 17 rutas renderizan y el veredicto entrega los tres niveles), <strong>7</strong> de accesibilidad —incluido el cálculo del ratio de contraste de la paleta y la verificación de que ningún estado se comunica solo con color— y <strong>4</strong> de integridad del repositorio y del <em>app shell</em> cacheado. A ello se suma el recorrido manual del modo sin conexión en V7 y V10, que es donde la promesa offline se juega.</p>
+<hr>
+<h2>5. Impacto sostenible y mercado</h2>
+<h3>5.1 Validación con usuarios</h3>
+<p>Además del cuestionario a 39 personas (§2.1), el equipo realizó entrevistas exploratorias con el objetivo de entender el abandono, no el interés.</p>
+<blockquote>
+<p><strong>[PENDIENTE DEL EQUIPO — cerrar antes del PDF]:</strong> resultados reales de las entrevistas a profundidad: cuántas fueron, con quién, qué patrones se repitieron sobre intentos previos, herramientas usadas y disposición a pagar. No se incluyen hallazgos que no estén respaldados por la transcripción.</p>
+</blockquote>
+<p>La buyer persona &quot;Daniela&quot; es un <strong>perfil compuesto</strong> derivado de esas conversaciones y de la encuesta; no es una persona real ni corresponde a ninguna integrante del equipo con ese nombre.</p>
+<h3>5.2 Impacto en las tres esferas e indicadores</h3>
+<p>Las cifras de la interfaz (kg, litros, km) son datos ilustrativos del prototipo. Los indicadores siguientes se plantean como <strong>hipótesis medibles en el piloto</strong>, con metas propuestas por el equipo a confirmar:</p>
+<table>
+<thead>
+<tr>
+<th>Esfera</th>
+<th>Indicador</th>
+<th>Meta del piloto</th>
+<th>Cómo se mide</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Social</strong></td>
+<td>Hogares que logran primera cosecha sin abandonar</td>
+<td>≥ 60 % de 25 hogares</td>
+<td>Registro de cosecha + encuesta de cierre (referente: 36 % de abandono autodreportado en la encuesta)</td>
+</tr>
+<tr>
+<td><strong>Social</strong></td>
+<td>Retención de uso a 4 semanas</td>
+<td>≥ 40 % de usuarios activos</td>
+<td>Analítica local del registro de tareas</td>
+</tr>
+<tr>
+<td><strong>Ambiental</strong></td>
+<td>Agua por kg producido frente al cultivo en tierra</td>
+<td>Reducción ≥ 50 %</td>
+<td>Medición propia: azotea de prueba vs maceta de control, con registro de litros</td>
+</tr>
+<tr>
+<td><strong>Ambiental</strong></td>
+<td>Material reutilizado por kit</td>
+<td>≥ 60 % del costo del SKU reciclado</td>
+<td>BOM por SKU</td>
+</tr>
+<tr>
+<td><strong>Ambiental</strong></td>
+<td>Transporte evitado</td>
+<td>km estimados por kg cosechado</td>
+<td>Encuesta de compra previa vs. cosecha registrada</td>
+</tr>
+<tr>
+<td><strong>Económica</strong></td>
+<td>Costo llave en mano del kit híbrido</td>
+<td>$500–650 (DWC) · $300–500 (sub)</td>
+<td>Cotización local del BOM, pendiente de firma</td>
+</tr>
+<tr>
+<td><strong>Económica</strong></td>
+<td>Ingreso recurrente por hogar premium</td>
+<td>$39 MXN/mes · conversión objetivo 15 %</td>
+<td>Suscripción</td>
+</tr>
+<tr>
+<td><strong>Técnica</strong></td>
+<td>Diagnóstico coincidente con criterio experto</td>
+<td>≥ 70 % en los casos con confianza alta o media</td>
+<td>Comparación ciega con revisión de especialista</td>
+</tr>
+<tr>
+<td><strong>Técnica</strong></td>
+<td>Suite de algoritmo, contenido y accesibilidad en verde</td>
+<td>52/52 en cada <em>pull request</em></td>
+<td>GitHub Actions (<code>calidad</code>)</td>
+</tr>
+</tbody></table>
+<p>La contribución social más relevante no aparece en estos indicadores: es la <strong>transferencia de criterio</strong>. Como la app explica el porqué de cada decisión en tres niveles, un usuario que abandona Raíz Fresca conserva la capacidad de diagnosticar su agua y su calor; el objetivo educativo es medible con una prueba corta de comprensión al cierre del piloto.</p>
+<h3>5.3 Mercado objetivo</h3>
+<p>Segmento principal: <strong>hogares urbanos y periurbanos de Mérida y su zona conurbada, con 0.5–4 m² disponibles, presupuesto inicial menor a $1,000 MXN y sin experiencia previa</strong>. La encuesta refleja ese perfil estructural: 56 % vive en casa, 44 % en departamento o cuarto compartido; el espacio disponible es patio (46 %), solo interior (23 %), balcón (18 %) y azotea (10 %), y el 77 % compra verduras de hoja o hierbas al menos una vez por semana.</p>
+<p>Segmentos secundarios, de distribución y no de adquisición: <strong>escuelas y programas municipales de agricultura urbana</strong> (panel V16, un adulto acompaña a 25 estudiantes con la misma guía) y <strong>viveros y centros de extensión</strong> como red de validación del diagnóstico.</p>
+<h3>5.4 Modelo de negocio y factibilidad de mercado (Canvas)</h3>
+<table>
+<thead>
+<tr>
+<th>Bloque</th>
+<th>Contenido</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Segmentos</strong></td>
+<td>Hogares sin experiencia con poco espacio (principal); escuelas, municipios y programas de agricultura urbana (secundario); viveros como aliados de derivación</td>
+</tr>
+<tr>
+<td><strong>Propuesta de valor</strong></td>
+<td>Cultivar en casa sin ser experto ni comprar sensores, con recomendaciones adaptadas al agua y al calor del sureste <strong>y explicadas</strong></td>
+</tr>
+<tr>
+<td><strong>Canales</strong></td>
+<td>Adquisición por redes sociales y YouTube —los dos canales que la propia encuesta reporta como dominantes (54 % y 51 %)—, demostración del prototipo en línea, viveros y ferias; distribución institucional por convenio</td>
+</tr>
+<tr>
+<td><strong>Relación</strong></td>
+<td>Autoservicio guiado, con comunidad de cultivadores y verificación experta en el diagnóstico</td>
+</tr>
+<tr>
+<td><strong>Fuentes de ingreso</strong></td>
+<td>Freemium: plan gratuito (diseño guiado, plan de cuidado básico, 3 diagnósticos por mes) + <strong>premium $39 MXN/mes</strong> (diagnósticos por foto, métricas detalladas, planes por temporada); venta de kits híbridos y de hojas de compras; licencias institucionales</td>
+</tr>
+<tr>
+<td><strong>Recursos clave</strong></td>
+<td>Contenido calibrado por zona, motor de decisión, comunidad de validación, prototipo PWA</td>
+</tr>
+<tr>
+<td><strong>Actividades clave</strong></td>
+<td>Levantar perfiles de agua, validar recomendaciones con especialista, desarrollar y operar la app, producir y probar kits</td>
+</tr>
+<tr>
+<td><strong>Socios</strong></td>
+<td>UADY/CICIMEX, municipios, viveros, proveedores de materiales, Fab Labs y talleres de impresión 3D locales</td>
+</tr>
+<tr>
+<td><strong>Estructura de costos</strong></td>
+<td>Impresión e insumos del kit, hosting mínimo, consumo por llamada del servicio de visión, tiempo del equipo y validación técnica</td>
+</tr>
+</tbody></table>
+<p><strong>Justificación del precio con los datos del mercado.</strong> El precio del kit híbrido se cruza directamente con la disposición a pagar declarada:</p>
+<table>
+<thead>
+<tr>
+<th>Kit (SKU híbrido llave en mano)</th>
+<th>Precio</th>
+<th>% de encuestados cuya disposición lo cubre</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Subirrigación</td>
+<td>$300–500</td>
+<td><strong>82 %</strong></td>
+</tr>
+<tr>
+<td>Raíz flotante (DWC)</td>
+<td>$500–650</td>
+<td>~64–70 %</td>
+</tr>
+<tr>
+<td>Torre</td>
+<td>$850–1,050</td>
+<td>~15–20 %</td>
+</tr>
+<tr>
+<td>NFT</td>
+<td>$950–1,150</td>
+<td>~15 %</td>
+</tr>
+</tbody></table>
+<p>De esto se sigue una consecuencia de diseño y no solo de negocio: <strong>el filtro duro que excluye NFT y torre con presupuestos menores de $300 es coherente con lo que dice el mercado</strong>, y el SKU reciclado ($250–350) no es una concesión simbólica sino la puerta de entrada del 18 % que no alcanza la banda media. El plan premium se fija en <strong>$39 MXN/mes</strong> porque la banda modal de disposición mensual es $31–60 (33 %) y se mantiene por debajo de la barrera psicológica de $50; el 21 % que no pagaría nada queda cubierto por el plan gratuito, que es a su vez el embudo del premium y la vía de adquisición de licencias institucionales.</p>
+<h3>5.5 Análisis FODA</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Positivo</th>
+<th>Negativo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Interno</strong></td>
+<td><strong>Fortalezas:</strong> problema medido con encuesta propia; diferenciador claro frente a apps dependientes de sensores; prototipo navegable y algoritmo especificado con casos de prueba; kit 2–3× más barato que el importado; equipo que pertenece al segmento; costo de operación casi nulo</td>
+<td><strong>Debilidades:</strong> recomendaciones agronómicas pendientes de validación experta; perfiles de agua por zona incompletos (falta alcalinidad); muestra pequeña y concentrada en 18–24 años, levantada en una sesión; el motor viaja en el paquete del cliente y es extraíble; equipo sin experiencia comercial ni manufactura</td>
+</tr>
+<tr>
+<td><strong>Externo</strong></td>
+<td><strong>Oportunidades:</strong> calor extremo creciente que hace obsoletas las guías genéricas; programas municipales y escolares de agricultura urbana; 82 % con sarro visible = dolor cotidiano reconocido; 62 % conoce la hidroponía pero no sabe cómo empezar; canales de adquisición identificados por la encuesta</td>
+<td><strong>Amenazas:</strong> apps generales que incorporen adaptación regional o visión artificial; consejos erróneos que dañen cultivos y erosionen la confianza; abandono del usuario; kits importados que bajen de precio; dependencia de filamentos certificados</td>
+</tr>
+</tbody></table>
+<h3>5.6 Alcance regional</h3>
+<p>El piloto se limita a hogares de Mérida y su zona conurbada. La estructura es replicable al corredor Yucatán–Campeche–Chiapas sin cambios de código: lo que se sustituye son los <strong>datos por zona</strong> (perfil de agua, ventanas de siembra, causas frecuentes), que es precisamente la forma en que el producto acumula ventaja donde un competidor genérico no puede seguirla.</p>
+<hr>
+<h2>6. Plan de proyecto y roadmap</h2>
+<h3>6.1 Alcance mínimo entregable (lo que se demuestra en esta convocatoria)</h3>
+<p>Prototipo navegable de V1 a V11 más la home de cultivos (V17), con los cuatro flujos transitables y el <strong>motor de decisión implementado sobre calibración ilustrativa</strong>, con sus 16 casos de prueba corriendo en CI; catálogo de 16 cultivos de demostración (el validado de 22 es acervo interno), sistema visual accesible y PWA instalable publicada en línea. <strong>El diagnóstico por foto (V12) y las métricas de impacto (V13) se presentan como maqueta identificada como tal</strong>, con la declaración explícita de que no constituyen funciones implementadas.</p>
+<h3>6.2 Sprints cerradas hasta la entrega</h3>
+<table>
+<thead>
+<tr>
+<th>Periodo</th>
+<th>Sprint</th>
+<th>Entregables verificables</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>20–29 nov</td>
+<td><strong>S1 · Descubrimiento y definición</strong></td>
+<td>Desglose de la convocatoria y de los criterios de evaluación, cuestionario y aplicación a 39 personas, tres causas raíz, buyer persona, especificación de interfaz V1–V16, sistema visual</td>
+</tr>
+<tr>
+<td>30 nov–3 dic</td>
+<td><strong>S2 · Ingeniería del producto</strong></td>
+<td>Prototipo navegable V1–V11 + home de cultivos V17, <strong>motor de decisión implementado</strong> (<code>js/motor.js</code>) con agua estacional y diagnóstico por contexto, catálogo de 16 cultivos de demostración, tres kits modelados con STL/STEP, anexo de propiedad industrial, repositorio con integración continua (52 pruebas) y publicación en Pages</td>
+</tr>
+<tr>
+<td>4 dic</td>
+<td><strong>Entrega</strong></td>
+<td>Propuesta escrita en PDF</td>
+</tr>
+<tr>
+<td>5–6 dic</td>
+<td>—</td>
+<td>Video pitch (3 minutos)</td>
+</tr>
+<tr>
+<td>7 dic</td>
+<td>—</td>
+<td>Presentación oral de 15 minutos con demostración del prototipo en línea</td>
+</tr>
+</tbody></table>
+<p><em>Nota de trazabilidad: el repositorio y las tuberías de CI se abrieron al inicio de la Sprint 2; el historial de commits corresponde al 3 de diciembre de 2026 y no se presentan como anteriores.</em></p>
+<h3>6.3 Roadmap posterior (propuesta del equipo, sujeta a validación)</h3>
+<table>
+<thead>
+<tr>
+<th>Trimestre</th>
+<th>Hito</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>T1 2027</strong></td>
+<td>Persistencia local (IndexedDB) y modo sin conexión verificado; suite de pruebas del motor en CI; cotización local del BOM; búsqueda de disponibilidad de marca; levantamiento de alcalinidad por zona; piloto con 25 hogares y maceta de control</td>
+</tr>
+<tr>
+<td><strong>T2 2027</strong></td>
+<td>Modelado del cuarto kit (subirrigación) y rediseños 🟡 de NFT y torre; convenios escolares o municipales; panel V16 en versión mínima; validación del diagnóstico con criterio experto</td>
+</tr>
+<tr>
+<td><strong>2H 2027</strong></td>
+<td>Diagnóstico por foto con dataset propio del piloto; plan premium; modelo híbrido de manufactura de kits con talleres locales; expansión a Campeche y Chiapas vía contenido regional</td>
+</tr>
+</tbody></table>
+<hr>
+<h2>7. Equipo</h2>
+<p>Seis estudiantes de la UADY residentes en Mérida, lo que permite sesiones presenciales y pruebas de campo en viviendas reales. Cada integrante tiene un módulo propio, un rol de apoyo y una bitácora individual de trabajo. En la presentación oral, <strong>todos</strong> deben poder explicar la arquitectura, el motor de recomendación y el modelo de negocio, sin importar su rol asignado.</p>
+<table>
+<thead>
+<tr>
+<th>Integrante</th>
+<th>Rol principal</th>
+<th>Tareas realizadas en el proyecto</th>
+<th>Apoyo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>Héctor Alejandro Castro Santeliz</strong></td>
+<td>Producto y comunicación</td>
+<td>Definición del alcance, redacción final de la propuesta, guion del video pitch y de la presentación oral, coordinación de sprints</td>
+<td>Pruebas con usuarios</td>
+</tr>
+<tr>
+<td><strong>Héctor Alejandro Barrera Carrillo</strong></td>
+<td>Backend e integración</td>
+<td>Especificación del algoritmo de selección y del motor de diagnóstico, modelo de datos (técnicas, cultivos, perfiles de agua), repositorio, integración continua y publicación</td>
+<td>Despliegue</td>
+</tr>
+<tr>
+<td><strong>Rubén Alejandro Pérez Zumarraga</strong></td>
+<td>Motor de recomendación y diagnóstico</td>
+<td>Casos de prueba del veredicto, árbol de síntomas y causas calibradas, tratamiento del agua como variable de decisión</td>
+<td>Pruebas del motor</td>
+</tr>
+<tr>
+<td><strong>Javier de Jesús Ortiz Mis</strong></td>
+<td>Frontend</td>
+<td>Implementación del prototipo navegable V1–V11, navegación, estados de error y de conexión, semáforo accesible</td>
+<td>Maquetas</td>
+</tr>
+<tr>
+<td><strong>José Antonio Polanco Oxté</strong></td>
+<td>Diseño y experiencia</td>
+<td>Sistema visual (paleta, tipografía, componentes), flujos de usuario, maquetas de alta fidelidad, identidad</td>
+<td>Frontend</td>
+</tr>
+<tr>
+<td><strong>Daniela Villarino Budip</strong></td>
+<td>Calidad, investigación y datos</td>
+<td>Diseño y aplicación de la encuesta, análisis de resultados, estado de la técnica y búsqueda en fuentes de propiedad industrial, plan de verificación, anexo de accesibilidad</td>
+<td>Documentación</td>
+</tr>
+</tbody></table>
+<p>Todos los integrantes son mayores de edad y residentes del estado de Yucatán.</p>
+<hr>
+<h2>8. Anexos</h2>
+<h3>Anexo A. Estado de la técnica y propiedad industrial</h3>
+<p><strong>A.1 Búsqueda en patentes (Google Patents, 3-dic-2026).</strong> Términos: <em>hydroponic monitoring</em>, <em>nutrient solution control</em>, <em>plant disease image diagnosis</em>, <em>home hydroponic system</em>. Documentos revisados y su relación con el proyecto:</p>
+<table>
+<thead>
+<tr>
+<th>Documento</th>
+<th>Objeto</th>
+<th>Relación con Raíz Fresca</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>US9603316B1</td>
+<td>Monitoreo y control de entornos hidropónicos de interior</td>
+<td>Requiere dispositivo instrumentado; no cubre el caso sin sensores</td>
+</tr>
+<tr>
+<td>US20130067814A1</td>
+<td>Sistema hidropónico modular con contenedores reciclados en columna vertical</td>
+<td>Anterior cercano en el <strong>aspecto físico</strong>; nuestro diferencial es la mediación digital y la calibración regional, no el contenedor</td>
+</tr>
+<tr>
+<td>US11825784B1</td>
+<td>Automatización hidropónica con IA en arquitectura IoT–niebla</td>
+<td>Confirma que el campo se asume instrumentado y en la nube: lo que el proyecto rechaza deliberadamente</td>
+</tr>
+<tr>
+<td>CN112464763A</td>
+<td>Determinación de morfología radicular de cultivo hidropónico por procesamiento de imagen</td>
+<td>Cubre visión sobre raíces; no el diagnóstico de causa por síntomas con agua dura</td>
+</tr>
+<tr>
+<td>JPWO2001091540A1</td>
+<td>Dispositivo de diagnóstico del estado de crecimiento en cultivo en solución nutritiva</td>
+<td>Diagnóstico por composición de solución mediante sondas: la vía que el proyecto no usa</td>
+</tr>
+<tr>
+<td>WO2021005589A1</td>
+<td>Monitoreo automatizado de plantas y estrés</td>
+<td>Ámbito agrícola extensivo, no doméstico</td>
+</tr>
+<tr>
+<td>US20150149090A1</td>
+<td>Sistema de monitoreo de plantas con alertas calibradas por especie</td>
+<td>Base para el patrón de alerta; no decide técnicas ni usa variables locales</td>
+</tr>
+<tr>
+<td>US20200163295A1</td>
+<td>Sistema hidropónico de cultivo escalable con nebulización y aeración</td>
+<td>Ingeniería de flujo; sin componente de decisión regional</td>
+</tr>
+<tr>
+<td>US20240345052A1</td>
+<td>Sensor vestible para monitoreo de enfermedad y estrés vegetal</td>
+<td>Hardware de sensing; no aplicable al segmento sin presupuesto</td>
+</tr>
+</tbody></table>
+<p><strong>Lectura.</strong> El arte patente concentra sus reivindicaciones en <strong>adquisición y control con sensores</strong>. No se encontró evidencia de un motor de decisión calibrado con dureza efectiva del agua y temperatura regional que opere sin instrumentación y explique su veredicto. Esto es una revisión de orientación realizada por el equipo y <strong>no constituye un dictamen de libertad de operación</strong>: la búsqueda formal ante IMPI/SIEMEX está programada junto con la solicitud de registro de marca.</p>
+<p><strong>A.2 Búsqueda de marca.</strong> Pendiente de ejecutar en SASI/IMPI para &quot;Raíz Fresca&quot; en Clases 09, 31 y 42; el término &quot;fresca&quot; es de uso frecuente en alimentos, por lo que la búsqueda de disponibilidad es prerrequisito a cualquier inversión de identidad.</p>
+<p><strong>A.3 Matriz de protección.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Elemento</th>
+<th>Mecanismo</th>
+<th>Organismo</th>
+<th>Cuándo</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Código fuente y elementos gráficos de la interfaz</td>
+<td>Derechos de autor (programa de cómputo)</td>
+<td>INDAUTOR</td>
+<td>Ya</td>
+</tr>
+<tr>
+<td>Nombre e identidad</td>
+<td>Registro de marca, Clases 09 y 42 (31 si se venden kits con insumos)</td>
+<td>IMPI</td>
+<td>Ya, tras búsqueda de disponibilidad</td>
+</tr>
+<tr>
+<td>Piezas impresas del kit (repisa DWC, tapas y colector NFT, collarín-ducha de torre)</td>
+<td>Diseño Industrial por pieza</td>
+<td>IMPI</td>
+<td>Al primer pedido real del kit</td>
+</tr>
+<tr>
+<td>Ponderaciones, matriz cultivo×técnica, perfiles de agua y árbol de causas</td>
+<td><strong>Secreto industrial</strong></td>
+<td>Contratos y acuerdos de confidencialidad interno</td>
+<td>Continuo</td>
+</tr>
+<tr>
+<td>Modificación funcional del flujo de agua</td>
+<td>Modelo de utilidad</td>
+<td>IMPI</td>
+<td>Descartado por ahora; solo ante copia real o licenciamiento</td>
+</tr>
+</tbody></table>
+<h3>Anexo B. Diagramas, mockups y flujos</h3>
+<ul>
+<li><strong>B.1</strong> Diagrama de arquitectura (capas y adaptadores): §3.4, renderizado en el repositorio.</li>
+<li><strong>B.2</strong> Secuencia de sincronización diferida:</li>
+</ul>
+<div class="mermaid">sequenceDiagram
+    participant U as Usuario
+    participant P as PWA (dominio local)
+    participant I as IndexedDB
+    participant S as API FastAPI
+    U->>P: Registra medición de pH (sin señal)
+    P->>P: Semáforo y sugerencia (regla local)
+    P->>I: Encola Medicion + estado de tareas
+    Note over P,S: Sin dependencia de red en el camino crítico
+    U->>P: Recuperó señal
+    P->>S: Sincroniza cola (idempotente, con marca local)
+    S->>S: Actualiza perfil de zona agregado
+    S-->>P: Contenido calibrado versión n+1
+    P->>I: Persiste snapshot firmado y fechado
+</div>
+<ul>
+<li><strong>B.3</strong> Escalera de diagnóstico (Flujo C):</li>
+</ul>
+<div class="mermaid">flowchart LR
+    A["Síntoma<br/>dónde · cómo · cuánto tiempo"] --> B["Regla (S1|S2)<br/>+ contexto del perfil de agua"]
+    B -->|confianza alta| C["Causa + 3 acciones en orden"]
+    B -->|confianza media| D["Medir primero<br/>pH y temperatura"]
+    B -->|confianza baja| E["Foto como segundo testigo"]
+    E -->|sin coincidencia| F["Derivar a especialista<br/>con el caso ya armado"]
+    C --> G["Alta al plan de tareas"]
+    D --> G
+    F --> H["Caso cerrado alimenta el<br/>activo regional de datos"]
+    G --> H
+</div>
+<ul>
+<li><strong>B.4</strong> Mockups y capturas: vistas V1–V11 funcionales y V12–V16 etiquetadas &quot;Función planificada&quot;, disponibles en la URL pública del prototipo. Las cifras que se muestran (día 12, pH 7.2, 1.2 kg, 60 L) son <strong>datos ilustrativos</strong> del prototipo.</li>
+<li><strong>B.5</strong> Modelos de kit: fuente paramétrica, STL por pieza y ensamble STEP. <strong>No se publican en este repositorio</strong> mientras esté pendiente la definición del registro de Diseño Industrial; se presentan en la presentación oral y se entregan a solicitud.</li>
+</ul>
+<h3>Anexo C. Instrumentos</h3>
+<p><strong>C.1 Cuestionario (18 preguntas, Google Forms, 27-nov-2026).</strong> Bloques: datos del hogar (edad, tipo de vivienda, espacio, integrantes), experiencia previa (¿has cultivado algo comestible?, ¿qué pasó?), compra y consumo de hoja fresca, interés y barreras, conocimiento de hidroponía, canales de información, uso de aplicaciones, agua (fuente y sarro observado) y disposición a pagar (inicial y mensual). El instrumento íntegro y los conteos por pregunta están en <code>docs/instrumento-encuesta.md</code>. Las respuestas individuales <strong>no se publican</strong>: el repositorio contiene únicamente resultados agregados, en coherencia con el principio de minimización de datos.</p>
+<p><strong>C.2 Resultados agregados.</strong> Ver la tabla del §2.1. Tamaño de muestra 39; las preguntas de opción múltiple permiten selección múltiple, por lo que los porcentajes de los bloques de causas, canales y fuentes de agua no suman 100 y se reportan sobre la base indicada en cada caso.</p>
+<p><strong>C.3 Guion de entrevistas.</strong> [Pendiente de adjuntar por el equipo junto con las notas de campo.]</p>
+<h3>Anexo D. Declaración de uso de inteligencia artificial</h3>
+<table>
+<thead>
+<tr>
+<th>Herramienta</th>
+<th>Propósito del uso</th>
+<th>Responsable</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Agentes de codificación con modelos de lenguaje (OpenCode con modelos Qwen y Claude)</td>
+<td>Estructuración del documento, revisión de coherencia entre especificaciones, redacción de borradores, generación de diagramas y de tuberías de integración continua, y análisis agregado de la encuesta</td>
+<td>Héctor Alejandro Barrera Carrillo</td>
+</tr>
+</tbody></table>
+<p>Uso declarado y limitado a: apoyo en redacción y en verificación de consistencia documental. <strong>Los datos de la encuesta y de las entrevistas provienen del trabajo del equipo</strong>; ninguna cifra de impacto, costo o disposición a pagar fue generada por un modelo. Las decisiones técnicas y de arquitectura propuestas fueron revisadas y adoptadas por el equipo, que responde por ellas en la presentación oral.</p>
+<p>Función de IA <strong>dentro del producto</strong>: exclusivamente el reconocimiento de problemas a partir de fotografías de plantas (V12), como capa opcional con nivel de confianza declarado y respaldo determinista cuando la confianza es baja. Esta función <strong>está en diseño y no implementada</strong>: en el prototipo se presenta como maqueta con resultado fijo.</p>
+<h3>Anexo E. Fuentes consultadas</h3>
+<ol>
+<li>Convocatoria <em>Sureste Innova: Ingeniería para el Desarrollo Sostenible</em>, Proyecto Integrador 2026, Innovación y Desarrollo de Software del Sureste (IDSS), Mérida, 6 de noviembre de 2026.</li>
+<li>INEGI. <em>Estudio de información integrada del acuífero cárstico, Península de Yucatán</em>. <a href="https://www.inegi.org.mx/app/biblioteca/ficha.html?upc=702825086886">https://www.inegi.org.mx/app/biblioteca/ficha.html?upc=702825086886</a></li>
+<li>CONAGUA / Gobierno de México. <em>Diagnóstico de calidad del agua de los acuíferos de la Península de Yucatán, 2012–2023</em>. <a href="https://www.gob.mx/cms/uploads/attachment/file/970255">https://www.gob.mx/cms/uploads/attachment/file/970255</a></li>
+<li>UNAM, Laboratorio de Ingeniería y Procesos Costeros (Sisal). <em>Hidrogeología del acuífero kárstico de la Península de Yucatán: vulnerabilidad e intrusión salina</em>. <a href="https://lipc.unam.mx/hidrogeologia/">https://lipc.unam.mx/hidrogeologia/</a></li>
+<li><em>La vulnerabilidad del acuífero kárstico de Yucatán</em>, Penumbral / Scientific Electronic Library Online, vol. 20, núm. 1, 2025. Incluye el Índice de Vulnerabilidad del Acuífero Kárstico Yucateco (IVAKY), referenciado a Aguilar Duarte et al. (2016). <a href="https://www.scielo.org.mx/pdf/peni/v20n1/1870-5766-peni-20-01-147.pdf">https://www.scielo.org.mx/pdf/peni/v20n1/1870-5766-peni-20-01-147.pdf</a></li>
+<li>Naciones Unidas. <em>Objetivos de Desarrollo Sostenible</em> 2, 6, 12 y 13. Agenda 2030.</li>
+<li><em>Guía de Sistemas Hidropónicos para el Clima de Mérida</em> (documento base del proyecto, acervo del equipo).</li>
+<li>Literatura técnica de manejo de solución nutritiva y pudrición de raíz: umbrales de temperatura y oxígeno disuelto en cultivo hidropónico (fuentes de divulgación especializada consultadas el 3 de diciembre de 2026). <strong>[Verificar y sustituir por boletines de extensión universitaria antes de la entrega: cultivos hidropónicos, temperatura óptima de solución y control de <em>Pythium</em> — este punto está marcado como pendiente de validación agronómica en la especificación técnica]</strong></li>
+<li>Google Patents: US9603316B1, US20130067814A1, US11825784B1, CN112464763A, JPWO2001091540A1, WO2021005589A1, US20150149090A1, US20200163295A1, US20240345052A1.</li>
+<li>Fichas públicas de aplicaciones de hidroponía y monitoreo de plantas: Rise Gardens, Hydro Coach, Hydropeasy, Grow Journal (consultadas el 3 de diciembre de 2026).</li>
+<li>Ley Federal de Protección a la Propiedad Industrial (México) y Ley Federal del Derecho de Autor; Ley Federal de Protección de Datos Personales en Posesión de los Particulares.</li>
+<li>W3C. <em>Web Content Accessibility Guidelines</em> (WCAG) 2.1, nivel AA.</li>
+</ol>
+
+
+</body>
+</html>

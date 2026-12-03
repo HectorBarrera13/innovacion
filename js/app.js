@@ -7,9 +7,13 @@
 const S = {
   demo: "nuevo",              // "nuevo" (flujo A) | "activo" (Daniela, día 12)
   offline: false,             // simulación de sin conexión
-  agua: { modo: null, zona: null, ph: "", dureza: "", ec: "", error: null },
-  w: { paso: 1, lugar: null, area: "", luz: 6, tarde: false, presupuesto: null,
-       reciclado: false, cultivos: ["lechuga", "cilantro"] },
+  agua: { modo: null, zona: null, ph: "", dureza: "", ec: "", error: null,
+          fuente: null, tratamiento: null },
+  w: { paso: 1, modo: null, lugar: null, area: "", luz: 6, tarde: false,
+       altura: null, presupuesto: null, reciclado: false, dedicacion: null,
+       cultivos: ["lechuga", "cilantro"] },
+  mes: new Date().getMonth() + 1,     // mes del veredicto (demo de estacionalidad)
+  filtro: "mes",                      // filtro de la home de cultivos
   dx: { paso: 1, donde: null, como: null, tiempo: null },
   loginError: null,
   showForm: false,
@@ -20,11 +24,11 @@ const S = {
 };
 
 const TABS = [
-  { hash: "#/v7",  ic: "sun",         txt: "Hoy" },
-  { hash: "#/v8",  ic: "sprout",      txt: "Mi cultivo" },
+  { hash: "#/v7",  ic: "sun",      txt: "Hoy" },
+  { hash: "#/v8",  ic: "sprout",   txt: "Mi cultivo" },
   { hash: "#/v11", ic: "stethoscope", txt: "Diagnóstico" },
-  { hash: "#/v13", ic: "globe",       txt: "Impacto", maqueta: true },
-  { hash: "#/v15", ic: "user",        txt: "Perfil",  maqueta: true }
+  { hash: "#/v17", ic: "leaf",     txt: "Cultivos" },
+  { hash: "#/v15", ic: "user",     txt: "Perfil", maqueta: true }
 ];
 const TAB_HASHES = TABS.map(t => t.hash);
 
@@ -141,17 +145,23 @@ function v1() {
 function v2() {
   const a = S.agua;
   let detalle = "";
+  const ef = RF_MOTOR.durezaEfectiva(
+    { zonaId: a.zona, durezaCustom: a.dureza && a.modo === "tiras" ? gradoDureza(a.dureza) : null,
+      fuente: a.fuente, tratamiento: a.tratamiento }, S.mes);
+
   if (a.modo === "zona" && a.zona) {
     const z = RF_DATA.zonas.find(z => z.id === a.zona);
     detalle = `<div class="info-card">
       <strong>Perfil de agua de ${esc(z.nombre)}</strong><br>
-      Dureza: ${z.dureza} · pH típico: ${z.phTipico}${z.sarro ? ` · ${icon("alert-triangle", 14)} riesgo de sarro en tuberías y depósitos` : ""}
+      Dureza de la red: ${z.dureza} · pH típico: ${z.phTipico}${z.sarro ? ` · ${icon("alert-triangle", 14)} riesgo de sarro en tuberías y depósitos` : ""}
       <p class="small" style="margin-top:6px">${RF_DATA.aguaPerfil.nota}</p>
-    </div>`;
+    </div>
+    ${bloqueE10(a, ef)}`;
   }
   if (a.modo === "listo") {
     const z = RF_DATA.zonas.find(z => z.id === a.zona);
-    detalle = `<div class="info-card">${icon("check-circle", 16)} <strong>Perfil de agua cargado.</strong> ${z ? esc(z.nombre) : "Tiras reactivas"} · usaremos estos datos para tus recomendaciones. Puedes cambiarlo cuando quieras desde Perfil.</div>`;
+    detalle = `<div class="info-card">${icon("check-circle", 16)} <strong>Perfil de agua cargado.</strong> ${z ? esc(z.nombre) : "Tiras reactivas"} · usaremos estos datos para tus recomendaciones. Puedes cambiarlo cuando quieras desde Perfil.</div>
+    ${bloqueE10(a, ef)}`;
   }
   if (a.modo === "tiras") {
     detalle = `<label class="campo" for="f-ph">pH del agua</label>
@@ -162,6 +172,7 @@ function v2() {
       <label class="campo" for="f-ec">Conductividad EC (opcional, µS/cm)</label>
       <input type="number" id="f-ec" step="10" min="0" max="2000" value="${a.ec}" placeholder="si tienes medidor">
       ${a.error ? `<div class="error-card" role="alert">${a.error}</div>` : ""}
+      ${bloqueE10(a, ef)}
       <button class="btn chip-btn mt8" data-act="guardar-tiras">Guardar mi perfil de agua</button>`;
   }
   const puedeContinuar = (a.modo === "zona" && a.zona) || a.modo === "listo";
@@ -185,11 +196,62 @@ function v2() {
     <button class="btn primario ${puedeContinuar ? "" : "deshabilitado"}" ${puedeContinuar ? 'data-go="#/v3"' : "disabled"}>Continuar</button>`;
 }
 
-/* ---------- V3. Diseño guiado, 4 pasos (Prototipo) ---------- */
+/* E10: qué haces con tu agua — la variable que cambia el veredicto (spec §5.6) */
+function bloqueE10(a, ef) {
+  return `<h3 class="sub">¿Qué agua vas a usar y qué le haces?</h3>
+    <div class="chip-fila">
+      ${RF_DATA.fuentes.map(f => `<button class="btn chip-btn ${a.fuente === f.id ? "seleccionado" : ""}"
+        data-act="fuente" data-id="${f.id}" title="${esc(f.nota)}">${esc(f.texto)}</button>`).join("")}
+    </div>
+    <div class="chip-fila">
+      ${RF_DATA.tratamientos.map(t => `<button class="btn chip-btn ${a.tratamiento === t.id ? "seleccionado" : ""}"
+        data-act="tratamiento" data-id="${t.id}">${esc(t.texto)}</button>`).join("")}
+    </div>
+    <div class="fila-dato"><span>Dureza efectiva para el cálculo</span>
+      <strong class="${ef.grado === "Baja" ? "ok" : ef.grado === "Media" ? "dorado" : "fuera"}">${ef.grado}${ef.cambio ? " (ajustada por tu tratamiento)" : ""}</strong></div>
+    ${ef.nota ? `<p class="small muted">${esc(ef.nota)}</p>` : ""}
+    ${a.fuente === "cisterna" ? `<p class="small">La cisterna es estacional: de junio a octubre está llena de lluvia y tu agua sale blanda; en abril vuelve el sarro. El veredicto se calcula con el mes de hoy (${RF_MOTOR.NOMBRE_MES[S.mes]}).</p>` : ""}
+    ${RF_DATA.tratamientos.find(t => t.id === "reposo") && a.tratamiento === "reposo" ? `<div class="warn-card">${icon("alert-triangle", 16)} El agua reposada quita el cloro, pero <strong>no ablanda</strong>: el sarro sigue ahí. No te va a cambiar la recomendación.</div>` : ""}`;
+}
+
+function gradoDureza(ppm) {
+  const n = parseFloat(ppm);
+  if (isNaN(n)) return null;
+  return n < 100 ? "Baja" : n < 200 ? "Media" : n < 300 ? "Alta" : "Muy alta";
+}
+
+/* ---------- V3. Diseño guiado con puerta de modo (Prototipo) ---------- */
+const PASOS_WIZARD = modo => ["lugar", "luz", "altura", "presupuesto", "dedicacion",
+  ...(modo === "B" ? [] : ["cultivos"])];
+
 function v3() {
-  const w = S.w, paso = w.paso;
-  let cuerpo = "", puede = true, aviso = "";
-  if (paso === 1) {
+  const w = S.w;
+
+  /* Paso 0 — la pregunta puerta: los dos puntos de entrada del proyecto */
+  if (!w.modo) {
+    return `${flujoHeader("Diseño guiado", "#/v2", "Antes de empezar")}
+      <h3 class="sub">¿Ya sabes qué quieres sembrar?</h3>
+      <button class="opcion ${w.modo === "A" ? "seleccionado" : ""}" data-act="modo" data-id="A">
+        <span class="emoji">🥬</span><span class="txt"><strong>Sí, ya lo tengo claro</strong>
+        <span>Diseñamos el sistema alrededor de tus cultivos</span></span></button>
+      <button class="opcion ${w.modo === "C" ? "seleccionado" : ""}" data-act="modo" data-id="C">
+        <span class="emoji">🤔</span><span class="txt"><strong>Tengo uno en mente, pero escucho opciones</strong>
+        <span>Tu preferencia pesa, pero no manda</span></span></button>
+      <button class="opcion ${w.modo === "B" ? "seleccionado" : ""}" data-act="modo" data-id="B">
+        <span class="emoji">🌱</span><span class="txt"><strong>No sé todavía — dime qué puedo sembrar</strong>
+        <span>Primero el sistema para tu espacio y tu agua; el cultivo es el resultado</span></span></button>
+      <div class="info-card">${icon("compass", 16)} Esta pregunta cambia el orden de lo que importa:
+        si no sabes qué sembrar, el espacio y el agua pesan más que la compatibilidad de cultivos.</div>
+      <div class="spacer"></div>
+      <button class="btn primario" data-act="w-next">Empezar</button>`;
+  }
+
+  const pasos = PASOS_WIZARD(w.modo);
+  const paso = Math.min(w.paso, pasos.length);
+  const clave = pasos[paso - 1];
+  let cuerpo = "", puede = true;
+
+  if (clave === "lugar") {
     cuerpo = `<h3 class="sub">¿Dónde vas a cultivar?</h3>
       <div class="opcion-grid">
         ${RF_DATA.lugares.map(l => `<button class="opcion ${w.lugar === l.id ? "seleccionado" : ""}" data-act="lugar" data-id="${l.id}">
@@ -199,102 +261,203 @@ function v3() {
       <input type="number" id="f-area" min="0.2" max="100" step="0.5" value="${w.area}" placeholder="ej. 1">
       <p class="ya-ayuda">Truco: una mesa pequeña ≈ 0.5 m². Un lugar para dos sillas ≈ 2 m².</p>`;
     puede = !!w.lugar && parseFloat(w.area) > 0;
-  } else if (paso === 2) {
+  } else if (clave === "luz") {
     cuerpo = `<h3 class="sub">¿Cuántas horas de sol directo recibe?</h3>
       <input type="range" id="f-luz" min="0" max="10" step="1" value="${w.luz}" aria-label="Horas de sol directo">
       <p class="center"><strong style="font-size:26px" id="luz-val">${w.luz} h</strong> de sol directo al día</p>
       <p class="ya-ayuda">Cuenta el sol que toca las hojas sin ventana de por medio. Si no sabes: sombra corta al mediodía ≈ 5–6 h.</p>
       <div class="checkbox-fila"><input type="checkbox" id="f-tarde" ${w.tarde ? "checked" : ""}>
         <label for="f-tarde">Por la tarde ya no le da sol (hay sombra de edificio o árbol)</label></div>`;
-  } else if (paso === 3) {
+  } else if (clave === "altura") {
+    cuerpo = `<h3 class="sub">¿Tienes una pared o columna libre?</h3>
+      <button class="opcion ${w.altura === "ninguna" ? "seleccionado" : ""}" data-act="altura" data-id="ninguna">
+        <span class="emoji">${icon("minus", 24)}</span><span class="txt"><strong>Ninguna</strong><span>Solo mesa, piso o barandal</span></span></button>
+      <button class="opcion ${w.altura === "mesa" ? "seleccionado" : ""}" data-act="altura" data-id="mesa">
+        <span class="emoji">${icon("table", 24)}</span><span class="txt"><strong>~0.8 m sobre una mesa</strong><span>Alcanza la torre de mesa</span></span></button>
+      <button class="opcion ${w.altura === "alta" ? "seleccionado" : ""}" data-act="altura" data-id="alta">
+        <span class="emoji">${icon("building", 24)}</span><span class="txt"><strong>~1.5 m de pared libre</strong><span>Habilita la torre vertical completa</span></span></button>
+      <p class="ya-ayuda">Aquí se descarta o vuelve la torre: es la variable de espacio vertical.</p>`;
+    puede = !!w.altura;
+  } else if (clave === "presupuesto") {
     cuerpo = `<h3 class="sub">¿Cuánto quieres gastar para empezar?</h3>
       ${RF_DATA.presupuestos.map(p => `<button class="opcion ${w.presupuesto === p.id ? "seleccionado" : ""}" data-act="presupuesto" data-id="${p.id}">
         <span class="emoji">${icon("wallet", 24)}</span><span class="txt"><strong>${p.texto}</strong></span></button>`).join("")}
       <div class="checkbox-fila"><input type="checkbox" id="f-reciclado" ${w.reciclado ? "checked" : ""}>
-        <label for="f-reciclado">Prefiero usar materiales reciclados que tengo en casa</label></div>`;
+        <label for="f-reciclado">Prefiero usar materiales reciclados que tengo en casa</label></div>
+      <p class="ya-ayuda">Con menos de $300 la bomba y el arranque sacan de la mesa NFT y torre: te lo diremos con el costo enfrente.</p>`;
     puede = !!w.presupuesto;
+  } else if (clave === "dedicacion") {
+    cuerpo = `<h3 class="sub">¿Cuánto tiempo al día le puedes dedicar?</h3>
+      <button class="opcion ${w.dedicacion === "baja" ? "seleccionado" : ""}" data-act="dedicacion" data-id="baja">
+        <span class="emoji">${icon("clock", 24)}</span><span class="txt"><strong>5 minutos o menos</strong>
+        <span>Revisar de paso, sin rutinas largas</span></span></button>
+      <button class="opcion ${w.dedicacion === "alta" ? "seleccionado" : ""}" data-act="dedicacion" data-id="alta">
+        <span class="emoji">${icon("clipboard", 24)}</span><span class="txt"><strong>15 minutos o más</strong>
+        <span>Me gusta revisar flujo, temperatura y limpieza</span></span></button>
+      <p class="ya-ayuda">La dedicación es un filtro <em>blando</em>: si cambia tu semana, el veredicto cambia con ella.</p>`;
+    puede = !!w.dedicacion;
   } else {
     cuerpo = `<h3 class="sub">¿Qué te gustaría cosechar?</h3>
-      <p class="muted">Puedes elegir varios.</p>
-      ${[["lechuga", "🥬"], ["cilantro", "🌿"], ["albahaca", "🍃"], ["chile", "🌶️"]].map(([id, e]) => {
-        const c = RF_DATA.cultivos.find(c => c.id === id);
-        const sel = w.cultivos.includes(id);
-        return `<button class="opcion ${sel ? "seleccionado" : ""}" data-act="crop-toggle" data-id="${id}">
-          <span class="emoji">${e}</span><span class="txt"><strong>${c.nombre}</strong><span>${c.dificultad} · ${c.ciclo}</span></span>
+      <p class="muted">Puedes elegir varios. Lo que marques aquí define la compatibilidad en el cálculo.</p>
+      ${RF_DATA.cultivos.map(c => {
+        const sel = w.cultivos.includes(c.id);
+        return `<button class="opcion ${sel ? "seleccionado" : ""}" data-act="crop-toggle" data-id="${c.id}">
+          <span class="emoji">${c.emoji}</span><span class="txt"><strong>${c.nombre}</strong>
+          <span>${c.dificultad} · ${c.ciclo}${c.meses !== "todo" ? " · temporada " + temporadaTexto(c.meses) : ""}</span></span>
           ${sel ? '<span class="chip">✓ elegido</span>' : ""}</button>`;
       }).join("")}
       <div class="card plana mt16"><strong>Resumen</strong>
+        <div class="fila-dato"><span>Modo</span><strong>${w.modo === "A" ? "Sé qué sembrar" : w.modo === "B" ? "No sé qué sembrar" : "Preferencia blanda"}</strong></div>
         <div class="fila-dato"><span>Lugar</span><strong>${esc((RF_DATA.lugares.find(l => l.id === w.lugar) || {}).texto || "—")} · ${esc(w.area || "—")} m²</strong></div>
         <div class="fila-dato"><span>Luz</span><strong>${w.luz} h${w.tarde ? " (sin sol de tarde)" : ""}</strong></div>
+        <div class="fila-dato"><span>Altura libre</span><strong>${esc((RF_DATA.alturas.find(a => a.id === w.altura) || {}).texto || "—")}</strong></div>
         <div class="fila-dato"><span>Presupuesto</span><strong>${esc((RF_DATA.presupuestos.find(p => p.id === w.presupuesto) || {}).texto || "—")}${w.reciclado ? " · reciclado" : ""}</strong></div>
-        <div class="fila-dato"><span>Cultivos</span><strong>${w.cultivos.map(c => RF_DATA.cultivos.find(x => x.id === c).nombre).join(", ") || "—"}</strong></div>
+        <div class="fila-dato"><span>Dedicación</span><strong>${w.dedicacion === "baja" ? "≤5 min/día" : w.dedicacion === "alta" ? "15+ min/día" : "—"}</strong></div>
+        <div class="fila-dato"><span>Agua</span><strong>${esc((RF_DATA.zonas.find(z => z.id === S.agua.zona) || {}).nombre || "tiras reactivas")} · ${esc(S.agua.fuente || "sin definir")}</strong></div>
+        <div class="fila-dato"><span>Cultivos</span><strong>${w.cultivos.map(id => (RF_DATA.cultivos.find(c => c.id === id) || {}).nombre).join(", ") || "—"}</strong></div>
       </div>`;
     puede = w.cultivos.length > 0;
   }
-  return `${flujoHeader("Diseño guiado", paso === 1 ? "#/v2" : null, `Paso ${paso} de 4`, paso === 1 ? null : "w-back")}
-    <div class="progress" role="progressbar" aria-valuenow="${paso}" aria-valuemax="4"><div style="width:${paso * 25}%"></div></div>
+
+  const esUltimo = paso === pasos.length;
+  return `${flujoHeader("Diseño guiado", paso === 1 ? "#/v2" : null, `Paso ${paso} de ${pasos.length}`, paso === 1 ? null : "w-back")}
+    <div class="progress" role="progressbar" aria-valuenow="${paso}" aria-valuemax="${pasos.length}"><div style="width:${(paso / pasos.length) * 100}%"></div></div>
     ${cuerpo}
     <div class="spacer"></div>
     ${!puede ? `<p class="small muted" role="status">Completa este paso para continuar.</p>` : ""}
     <div class="btn-fila">
       ${paso > 1 ? `<button class="btn contorno" data-act="w-back">Atrás</button>` : ""}
-      <button class="btn primario ${puede ? "" : "deshabilitado"}" ${puede ? `data-act="w-next"` : "disabled"}>${paso === 4 ? "Ver mi recomendación" : "Siguiente"}</button>
+      <button class="btn primario ${puede ? "" : "deshabilitado"}" ${puede ? `data-act="w-next"` : "disabled"}>${esUltimo ? "Ver mi recomendación" : "Siguiente"}</button>
     </div>`;
 }
 
-/* ---------- V4. Resultado (Prototipo) ---------- */
+function temporadaTexto(meses) {
+  if (!meses || meses === "todo") return "todo el año";
+  const N = RF_MOTOR.NOMBRE_MES;
+  return `${N[meses[0]]}–${N[meses[meses.length - 1]]}`;
+}
+
+/* Entradas del algoritmo desde el estado del wizard (V3 + V2) */
+function entradasWizard() {
+  const w = S.w;
+  return {
+    modo: w.modo || "A", cultivos: w.cultivos, lugar: w.lugar || "balcon",
+    area: parseFloat(w.area) || 1, altura: w.altura || "ninguna", luz: w.luz, tarde: w.tarde,
+    presupuesto: w.presupuesto || "p2", reciclado: w.reciclado, dedicacion: w.dedicacion || "alta",
+    agua: { zonaId: S.agua.zona, durezaCustom: S.agua.modo === "tiras" ? gradoDureza(S.agua.dureza) : null,
+            fuente: S.agua.fuente, tratamiento: S.agua.tratamiento }
+  };
+}
+
+/* ---------- V4. Veredicto en 3 niveles (Prototipo) ---------- */
 function v4() {
-  const sp = RF_DATA.sistemaPrincipal;
-  return `${flujoHeader("Tu sistema recomendado", "#/v3")}
-    <div class="card destacada">
-      <div class="card-titulo" style="font-size:19px">${icon("sprout", 22)} ${esc(sp.nombre)}</div>
+  const entradas = entradasWizard();
+  const r = RF_MOTOR.recomendar(entradas, S.mes);
+
+  const otras = [4, 7, 12].filter(m => m !== S.mes)
+    .map(m => ({ m, g: RF_MOTOR.durezaEfectiva(entradas.agua, m).grado }));
+  const salta = otras.find(o => o.g !== r.agua.grado);
+
+  const selectorMes = `<div class="card plana">
+    <strong>Demo de estacionalidad del veredicto</strong>
+    <p class="small muted">Mismo perfil, otro mes: si tu agua viene de la cisterna, en temporada de lluvia sale blanda y cambian las cuentas.</p>
+    <div class="chip-fila">
+      ${[4, 7, 12].map(m => `<button class="btn chip-btn ${S.mes === m ? "seleccionado" : ""}"
+        data-act="mes" data-id="${m}" aria-pressed="${S.mes === m}">${RF_MOTOR.NOMBRE_MES[m]}</button>`).join("")}
+    </div>
+    <div class="fila-dato"><span>Agua usada en el cálculo</span><strong>${r.agua.grado}${r.agua.nota ? " · " + esc(r.agua.nota) : ""}</strong></div>
+    ${salta ? `<p class="small">En ${RF_MOTOR.NOMBRE_MES[salta.m]} tu agua saldría <strong>${salta.g.toLowerCase()}</strong>: vuelve a tocar la ${salta.g === "Baja" ? "torre o NFT" : "raíz flotante o la subirrigación"}.</p>` : ""}
+  </div>`;
+
+  const tarjetaOptima = () => {
+    const t = r.optimo;
+    return `<div class="card destacada">
+      <div class="eyebrow">✅ Óptimo</div>
+      <div class="card-titulo" style="font-size:19px;margin-top:4px">${icon(t.tecnica.ic, 22)} ${t.tecnica.plantas} plantas · ${esc(t.tecnica.nombre)}</div>
       <div class="mt8">
-        <span class="chip">${sp.costo}</span>
-        <span class="chip">${sp.dificultad}</span>
-        <span class="chip">${sp.espacio}</span>
+        <span class="chip">${esc(e.reciclado ? t.tecnica.costoReciclado : t.tecnica.costo)}</span>
+        <span class="chip">${esc(t.tecnica.dificultad)}</span>
+        <span class="chip">${esc(t.tecnica.huella)}</span>
+        ${r.confianza === "baja" ? '<span class="chip rojo">Confianza baja</span>' : ""}
       </div>
       <h3 class="sub" style="margin-top:14px">Por qué te lo recomendamos</h3>
-      ${sp.razones.map(r => `<p class="razon">${icon("check", 17)} ${esc(r)}</p>`).join("")}
-    </div>
-    <h3 class="sub">También podrías usar</h3>
-    ${RF_DATA.sistemasAlternativos.map(s => `<div class="card plana">
-      <div class="card-titulo">${esc(s.nombre)}</div>
-      <p class="small muted">${esc(s.nota)} · ${s.costo} · dificultad ${s.dificultad}</p>
-    </div>`).join("")}
-    <h3 class="sub">Cultivos sugeridos para tu clima</h3>
-    <div class="mt8">
-      ${S.w.cultivos.length ? S.w.cultivos.map(id => {
-        const c = RF_DATA.cultivos.find(c => c.id === id);
-        return `<span class="chip" style="margin:0 6px 6px 0">${c.emoji} ${c.nombre} · ${c.idoneidad}</span>`;
-      }).join("") : '<p class="muted">Elegiste no sembrar aún: puedes hacerlo después desde el catálogo.</p>'}
-    </div>
+      ${t.razones.map(x => `<p class="razon">${icon("check", 17)} ${esc(x)}</p>`).join("")}
+      ${t.tecnica.riesgo ? `<div class="warn-card">${icon("alert-triangle", 16)} <strong>Su punto débil:</strong> ${esc(t.tecnica.riesgo)}</div>` : ""}
+      <h3 class="sub">Qué puedes sembrar con este sistema</h3>
+      ${listaCultivos(t.cultivos)}
+      <div class="btn-fila mt16">
+        <button class="btn contorno" data-go="#/v5">Ver detalle y materiales</button>
+        <button class="btn fantasma" data-act="comparar">Comparar sistemas</button>
+      </div>
+    </div>`;
+  };
+
+  const tarjetaPosible = p => `<div class="card plana">
+    <div class="card-titulo">${icon(p.tecnica.ic, 19)} ${esc(p.tecnica.nombre)}</div>
+    <p class="small"><span class="chip dorado">Puedes, pero…</span> ${esc(p.porqueNo)}.</p>
+    <p class="small muted">${esc(p.tecnica.riesgo || p.tecnica.nota)} · ${esc(e.reciclado ? p.tecnica.costoReciclado : p.tecnica.costo)}</p>
+    <div class="mt8">${p.cultivos.slice(0, 3).map(x => `<span class="chip gris">${x.c.emoji} ${esc(x.c.nombre)}</span>`).join("") || '<span class="small muted">sin cultivos compatibles</span>'}</div>
+    ${p.oferta ? `<p class="small">${esc(p.oferta)}</p>` : ""}
+  </div>`;
+
+  const tarjetaDescarte = d => `<div class="card plana apagada">
+    <div class="card-titulo">${icon("x", 18)} ${esc(d.tecnica.nombre)} <span class="chip ${d.tipo === "duro" ? "rojo" : "gris"}">${d.tipo === "duro" ? "no puede aquí" : "ahora no"}</span></div>
+    <p class="small">${esc(d.frase)}</p>
+    ${d.oferta ? `<p class="small razon">${icon("refresh", 14)} ${esc(d.oferta)}</p>` : ""}
+  </div>`;
+
+  const e = entradas;
+  return `${flujoHeader("Tu sistema recomendado", "#/v3")}
+    <div class="franja">${icon("compass", 16)} ${esc(r.franja)}</div>
+    ${r.empate ? `<div class="card destacada">
+      <div class="eyebrow">🤝 Empate</div>
+      <p><strong>${esc(r.empate[0].nombre)}</strong> y <strong>${esc(r.empate[1].nombre)}</strong> quedan igual de cerca.
+      Decide por cultivo: el que más quieras sembrar define cuál conviene.</p>
+    </div>` : (r.optimo ? tarjetaOptima() : `<div class="warn-card">Ninguna técnica pasó los filtros; empezamos por raíz flotante con confianza baja y ajustamos tus respuestas.</div>`)}
+    ${selectorMes}
+    ${r.posibles.length ? `<h3 class="sub">🟡 Puedes, pero…</h3>${r.posibles.map(tarjetaPosible).join("")}` : ""}
+    ${r.descartadas.length ? `<h3 class="sub">⛔ Lo que no puede ir aquí</h3>${r.descartadas.map(tarjetaDescarte).join("")}` : ""}
+    ${e.modo === "A" ? "" : `<h3 class="sub">Cultivos sugeridos para ${RF_MOTOR.NOMBRE_MES[S.mes]}</h3>${listaCultivos(r.cultivos_sugeridos)}`}
+    <div class="info-card">${icon("shield", 16)} Los costos y rangos de este prototipo son <strong>ilustrativos</strong>: la calibración fina se valida con fuente técnica y con el piloto.</div>
     <div class="spacer mt16"></div>
-    <div class="btn-fila">
-      <button class="btn contorno" data-go="#/v5">Ver detalle</button>
-      <button class="btn fantasma" data-act="comparar">Comparar sistemas</button>
-    </div>
     <button class="btn primario" data-act="empezar-cultivo">Empezar este cultivo</button>`;
+}
+
+function listaCultivos(items) {
+  if (!items || !items.length) return '<p class="muted small">Aún no hay cultivos compatibles con estas respuestas.</p>';
+  return `<div class="mt8">${items.map(x => `<button class="chip cultivo-chip" data-go="#/v6/${x.c.id}">
+      ${x.c.emoji} ${esc(x.c.nombre)}${x.compat === 1 ? "" : " · con condiciones"}${x.enTemporada ? "" : " · fuera de temporada"}
+    </button>`).join("")}</div>`;
 }
 
 /* ---------- V5. Detalle del sistema y materiales (Prototipo) ---------- */
 function v5() {
-  const total = RF_DATA.materiales.reduce((s, m) => s + m.costo, 0);
+  const r = RF_MOTOR.recomendar(entradasWizard(), S.mes);
+  const tec = (r.optimo && r.optimo.tecnica) || RF_DATA.tecnicas[0];
+  const det = RF_DATA.materialesPorTecnica[tec.id] || RF_DATA.materialesPorTecnica.dwc;
+  const total = det.materiales.reduce((s, m) => s + m.costo, 0);
   return `${flujoHeader("Tu sistema, paso a paso", "#/v4")}
     <div class="card verde-oscuro center">
       <div style="display:flex;justify-content:center;padding:6px 0">${logoPlant(92)}</div>
-      <h3 class="sub" style="color:#fff;margin:6px 0 0">Raíz flotante (Kratky)</h3>
-      <p class="small" style="color:#C9D3C4">Las raíces cuelgan en la solución nutritiva; sin bombas ni electricidad.
-      Agua → raíz → hoja, todo en un contenedor.</p>
+      <h3 class="sub" style="color:#fff;margin:6px 0 0">${esc(tec.nombre)}</h3>
+      <p class="small" style="color:#C9D3C4">${esc(det.resumen)}</p>
+    </div>
+    <div class="chip-fila" style="margin-bottom:4px">
+      <span class="chip">${esc(tec.huella)}</span>
+      <span class="chip">${esc(tec.altura)}</span>
+      <span class="chip">${tec.plantas} plantas</span>
+      <span class="chip">${esc(tec.dificultad)}</span>
     </div>
     <h3 class="sub">Lista de materiales</h3>
-    ${RF_DATA.materiales.map(m => `<div class="fila-dato">
+    ${det.materiales.map(m => `<div class="fila-dato">
       <span>${esc(m.item)}${m.alternativo ? `<br><em class="small muted">${icon("recycle", 13)} reciclado: ${esc(m.alternativo)}</em>` : ""}${m.nota ? ` <span class="chip gris">${m.nota}</span>` : ""}</span>
       <strong>$${m.costo}</strong></div>`).join("")}
-    <div class="fila-dato"><span><strong>Total estimado</strong></span><strong style="color:var(--verde)">$${total}</strong></div>
-    ${RF_DATA.materiales.some(m => m.item.includes("bomba")) ? "" : `<p class="small muted">Este sistema no requiere bomba de aire.</p>`}
+    <div class="fila-dato"><span><strong>Total estimado (híbrido, ilustrativo)</strong></span><strong style="color:var(--verde)">$${total}</strong></div>
+    <p class="small muted">${tec.id === "dwc" || tec.id === "sub" ? "Este sistema no requiere bomba de aire." : "Este sistema requiere bomba: entra en el costo llave en mano."}</p>
     <h3 class="sub">Montaje</h3>
-    ${RF_DATA.montaje.map((p, i) => `<div class="tarea"><input type="checkbox" id="m${i}">
+    ${det.montaje.map((p, i) => `<div class="tarea"><input type="checkbox" id="m${i}">
       <label class="txt" for="m${i}"><strong>${i + 1}.</strong> ${esc(p)}</label></div>`).join("")}
+    ${tec.id === "sub" ? `<div class="info-card">${icon("droplet", 16)} <strong>Costra de sales:</strong> deja 15 mm de perlita limpia en la superficie. Si se ve blanco, lixivias con agua sola hasta que escurra limpia.</div>` : ""}
     <div class="info-card">${icon("shield", 16)} <strong>Uso seguro:</strong> al manejar solución nutritiva y reductor de pH usa guantes, etiqueta los envases y guárdalos lejos de niños y mascotas.</div>
     <div class="btn-fila mt16">
       <button class="btn contorno" data-act="guardar-lista">Guardar lista</button>
@@ -303,27 +466,81 @@ function v5() {
     <button class="btn primario" data-act="empezar-cultivo">Empezar este cultivo</button>`;
 }
 
-/* ---------- V6. Catálogo y ficha (Prototipo) ---------- */
+/* ---------- V6. Ficha de cultivo (Prototipo) ---------- */
 function v6(cropId) {
-  if (!cropId) {
-    return `${flujoHeader("Catálogo de cultivos", "#/v7")}
-      ${RF_DATA.cultivos.map(c => `<button class="opcion" data-go="#/v6/${c.id}">
-        <span class="emoji">${c.emoji}</span>
-        <span class="txt"><strong>${c.nombre}</strong><span>${c.ciclo} · ${c.dificultad}</span></span>
-        <span class="chip ${c.apto ? "" : "rojo"}">${c.idoneidad}</span></button>`).join("")}`;
-  }
+  if (!cropId) return v17();
   const c = RF_DATA.cultivos.find(c => c.id === cropId);
-  if (!c) return v6();
-  return `${flujoHeader(c.nombre, "#/v6")}
+  if (!c) return v17();
+  const r = RF_MOTOR.recomendar(entradasWizard(), S.mes);
+  const ganadora = (r.optimo && r.optimo.id) || (r.empate && r.empate[0].id) || null;
+  const enTemporada = c.meses === "todo" || c.meses.includes(S.mes);
+  return `${flujoHeader(c.nombre, "#/v17")}
     <div class="card center"><div style="font-size:52px">${c.emoji}</div>
-      <div class="mt8"><span class="chip ${c.apto ? "" : "rojo"}">${c.idoneidad} en tu sistema</span></div></div>
-    ${!c.apto ? `<div class="warn-card">${icon("alert-triangle", 17)} No lo recomendamos para tu raíz flotante y tu clima. Si aun así lo intentas, usa solo una maceta de prueba.</div>` : ""}
-    <div class="fila-dato"><span>Ciclo aproximado</span><strong>${c.ciclo}</strong></div>
-    <div class="fila-dato"><span>Luz necesaria</span><strong>${c.luz}</strong></div>
-    <div class="fila-dato"><span>Temperatura</span><strong>${c.temp}</strong></div>
-    <div class="fila-dato"><span>Dificultad</span><strong>${c.dificultad}</strong></div>
+      <div class="mt8">
+        <span class="chip ${c.apto ? "" : "rojo"}">${esc(c.idoneidad)}</span>
+        <span class="chip ${enTemporada ? "" : "dorado"}">${enTemporada ? "en temporada" : "fuera de temporada"}</span>
+      </div></div>
+    ${c.aviso ? `<div class="warn-card">${icon("alert-triangle", 17)} ${esc(c.aviso)}</div>` : ""}
+    <div class="fila-dato"><span>Ciclo aproximado</span><strong>${esc(c.ciclo)}</strong></div>
+    <div class="fila-dato"><span>Luz necesaria</span><strong>${esc(c.luz)}</strong></div>
+    <div class="fila-dato"><span>Temperatura</span><strong>${esc(c.temp)}</strong></div>
+    <div class="fila-dato"><span>Dificultad</span><strong>${esc(c.dificultad)}</strong></div>
+    <div class="fila-dato"><span>Ventana de siembra (sureste)</span><strong>${c.meses === "todo" ? "todo el año" : temporadaTexto(c.meses)}</strong></div>
+    <div class="fila-dato"><span>Tolerancia al calor</span><strong>${esc(c.tolerancia_calor)}</strong></div>
+    <h3 class="sub">En cada sistema</h3>
+    ${RF_DATA.tecnicas.map(t => {
+      const v = c.compat[t.id];
+      const etiqueta = v === 1 ? "óptima" : v === 0.5 ? "con condiciones" : "no";
+      return `<div class="fila-dato"><span>${icon(t.ic, 16)} ${esc(t.nombre)}${t.id === ganadora ? ' <span class="chip">tu sistema</span>' : ""}</span>
+        <strong class="${v === 1 ? "ok" : v === 0.5 ? "dorado" : "fuera"}">${etiqueta}</strong></div>`;
+    }).join("")}
     <div class="info-card">${icon("sun", 16)} <strong>En el sureste:</strong> ${esc(c.sureste)}</div>
-    <button class="btn primario" data-act="agregar-cultivo" data-id="${c.id}">Agregar a mi cultivo</button>`;
+    <button class="btn primario" data-act="agregar-cultivo" data-id="${c.id}">Agregar a mi plan</button>
+    <button class="btn fantasma" data-go="#/v17">Volver a cultivos</button>`;
+}
+
+/* ---------- V17. Home de cultivos (Prototipo) ---------- */
+function v17() {
+  const filtro = S.filtro;
+  const r = RF_MOTOR.recomendar(entradasWizard(), S.mes);
+  const ganadora = (r.optimo && r.optimo.id) || (r.empate && r.empate[0].id) || "dwc";
+  const enTemporada = c => c.meses === "todo" || c.meses.includes(S.mes);
+
+  const FILTROS = [
+    { id: "mes", texto: `${RF_MOTOR.NOMBRE_MES[S.mes]}` },
+    { id: "facil", texto: "Fáciles" },
+    { id: "mistema", texto: "Van en tu sistema" },
+    { id: "calor", texto: "Aguantan calor" },
+    { id: "todos", texto: "Todos" }
+  ];
+  let lista = RF_DATA.cultivos.slice();
+  if (filtro === "mes") lista = lista.filter(enTemporada);
+  if (filtro === "facil") lista = lista.filter(c => c.dificultad === "Fácil");
+  if (filtro === "mistema") lista = lista.filter(c => c.compat[ganadora] >= 1);
+  if (filtro === "calor") lista = lista.filter(c => c.tolerancia_calor === "alta");
+
+  return `${flujoHeader("Cultivos", "#/v7")}
+    <p>Qué sembrar en Mérida según la temporada y tu sistema. Los datos son ilustrativos: el catálogo validado se confirma con fuente técnica.</p>
+    <div class="chip-fila">
+      ${FILTROS.map(f => `<button class="btn chip-btn ${filtro === f.id ? "seleccionado" : ""}"
+        data-act="filtro" data-id="${f.id}">${esc(f.texto)}</button>`).join("")}
+    </div>
+    <div class="grid-cultivos">
+      ${lista.map(c => {
+        const t = enTemporada(c);
+        const compat = c.compat[ganadora];
+        return `<a class="tarjeta-cultivo" href="#/v6/${c.id}">
+          <span class="emoji">${c.emoji}</span>
+          <strong>${esc(c.nombre)}</strong>
+          <span class="small muted">${esc(c.ciclo)} · ${esc(c.dificultad)}</span>
+          <span class="linea-chips">
+            <span class="chip ${t ? "" : "dorado"}">${t ? "temporada" : "fuera"}</span>
+            <span class="chip ${compat >= 1 ? "" : compat === 0.5 ? "dorado" : "rojo"}">${compat >= 1 ? "va en tu sistema" : compat === 0.5 ? "con condiciones" : "no va"}</span>
+          </span>
+        </a>`;
+      }).join("") || `<p class="muted">Ningún cultivo del filtro en ${RF_MOTOR.NOMBRE_MES[S.mes]}: prueba "Todos".</p>`}
+    </div>
+    <div class="info-card">${icon("info", 16)} Ordenados por compatibilidad con <strong>${esc((RF_DATA.tecnicas.find(t => t.id === ganadora) || {}).nombre)}</strong> y por ventana de siembra de <strong>${RF_MOTOR.NOMBRE_MES[S.mes]}</strong>. Cambia el mes desde el veredicto (V4).</div>`;
 }
 
 /* ---------- V7. Hoy (Prototipo) ---------- */
@@ -334,7 +551,7 @@ function v7() {
       <h2 class="titulo">Aún no tienes cultivo activo</h2>
       <p class="subtitle">En 5 minutos diseñamos tu sistema según tu espacio, tu luz y tu agua.</p>
       <button class="btn primario mt24" data-go="#/v2">Empezar con el diseño guiado</button>
-      <p class="small muted mt16">O explora el catálogo <a href="#" data-go="#/v6">de cultivos</a>.</p>
+      <p class="small muted mt16">O explora los <a href="#" data-go="#/v17">cultivos de la temporada</a>.</p>
     </div>`;
   }
   const d = RF_DATA.cultivo;
@@ -482,20 +699,36 @@ function v11() {
         ${paso === 3 ? "Ver posible causa" : "Siguiente"}</button>`;
   }
   /* Resultado */
-  const r = buscarDiag(dx.donde, dx.como);
+  const ctx = {
+    agua: { zonaId: S.agua.zona, durezaCustom: S.agua.modo === "tiras" ? gradoDureza(S.agua.dureza) : null,
+            fuente: S.agua.fuente, tratamiento: S.agua.tratamiento },
+    ph: S.ultimaMedicion.ph, tempSol: S.ultimaMedicion.tempSol
+  };
+  const r = RF_MOTOR.diagnosticar({ donde: dx.donde, como: dx.como, tiempo: dx.tiempo }, ctx, S.mes);
   return `${flujoHeader("Resultado del diagnóstico", "#/v7")}
     <div class="card ${r.confianza === "baja" ? "" : "destacada"}">
       <div class="eyebrow">Causa probable</div>
       <h3 class="sub" style="margin-top:4px">${esc(r.causa)}</h3>
       <span class="chip ${r.confianza === "alta" ? "" : r.confianza === "media" ? "dorado" : "rojo"}">
         Confianza ${r.confianza}</span>
+      ${r.confianza !== r.confianza_original ? `<span class="chip gris">bajó por llevar más de un mes</span>` : ""}
       ${r.confianza === "baja" ? `<div class="warn-card" style="margin:12px 0 0">${icon("alert-triangle", 16)} No estamos seguros. ¿El problema apareció tras un cambio de clima o de nutriente? <button class="btn chip-btn" data-act="dx-extra">Sí, agregar ese dato</button></div>` : ""}
+    </div>
+    <div class="card plana">
+      <div class="eyebrow">Qué tuvo en cuenta</div>
+      <div class="fila-dato"><span>Agua efectiva de tu zona</span><strong>${esc(r.contexto.dureza_efectiva)}</strong></div>
+      ${r.contexto.ph ? `<div class="fila-dato"><span>Último pH registrado</span><strong>${r.contexto.ph}</strong></div>` : ""}
+      ${r.contexto.tempSol ? `<div class="fila-dato"><span>Última temperatura de solución</span><strong>${r.contexto.tempSol} °C</strong></div>` : ""}
+      ${r.contexto.agua_nota ? `<p class="small muted">${esc(r.contexto.agua_nota)}</p>` : ""}
+      <p class="small">Cambia el perfil de agua o registra una medición y la causa puede ser otra: por eso medimos antes de gastar.</p>
     </div>
     <h3 class="sub">Qué hacer, en orden</h3>
     ${r.acciones.map((a, i) => `<div class="tarea"><span class="chip gris" style="flex:none">${i + 1}</span><span class="txt">${esc(a)}</span></div>`).join("")}
     ${r.nota ? `<div class="info-card">${esc(r.nota)}</div>` : ""}
+    ${r.acotacion ? `<div class="info-card">${icon("clock", 16)} ${esc(r.acotacion)}</div>` : ""}
     ${r.extra ? `<div class="warn-card">${esc(r.extra)}</div>` : ""}
-    <div class="info-card">${icon("shield", 16)} <strong>Verifica antes de aplicar cambios grandes.</strong> Este diagnóstico orienta, no reemplaza a una persona experta.</div>
+    ${r.seguridad ? `<div class="warn-card">${icon("shield", 16)} <strong>${esc(r.seguridad)}</strong></div>` : ""}
+    <div class="info-card">${icon("shield", 16)} <strong>Verifica antes de aplicar cambios grandes.</strong> ${esc(r.aviso)}</div>
     <div class="btn-fila">
       <button class="btn primario" data-act="dx-a-plan">Agregar al plan</button>
       <button class="btn contorno" data-go="#/v9">Ver guía</button>
@@ -504,12 +737,10 @@ function v11() {
     <button class="btn fantasma" data-act="dx-reset">${icon("refresh", 16)} Hacer otro diagnóstico</button>`;
 }
 function buscarDiag(donde, como) {
-  const R = RF_DATA.diagResultados;
-  return R[`${donde}|${como}`] || R[`*|${como}`] || {
-    causa: "No logramos identificarlo con claridad", confianza: "baja",
-    acciones: ["Mide pH y temperatura hoy", "Toma una foto clara y pruébala en el diagnóstico por foto", "Observa 2–3 días sin cambiar nada más"],
-    extra: "Con esta confianza baja, te recomendamos consultar a un especialista de un vivero o centro de extensión de tu municipio."
-  };
+  /* Compatibilidad: el motor (js/motor.js) es la fuente; esto solo queda
+     para el histórico de datos del bundle. */
+  return RF_MOTOR.diagnosticar({ donde, como, tiempo: "semana" },
+    { agua: { zonaId: S.agua.zona }, ph: S.ultimaMedicion.ph, tempSol: S.ultimaMedicion.tempSol }, S.mes);
 }
 
 /* ---------- V12. Diagnóstico por foto (Maqueta) ---------- */
@@ -615,11 +846,10 @@ function v15() {
    ============================================================ */
 const RUTAS = {
   v1, v2, v3, v4,
-  v5, v7, v8, v10, v11,
+  v5, v7, v8, v10, v11, v13, v14, v15, v17,
   v6: p => v6(p[0]),
   v9: p => v9(parseInt(p[0] ?? 3, 10)),
-  v12: p => v12(p[0] || "cam"),
-  v13, v14, v15
+  v12: p => v12(p[0] || "cam")
 };
 
 function render() {
@@ -674,19 +904,32 @@ const ACCIONES = {
     render();
   },
   "guardar-zona": () => { S.agua.modo = "listo"; render(); },
+  "modo": (el) => { S.w.modo = el.dataset.id; S.w.paso = 1; if (el.dataset.id === "B") S.w.cultivos = []; render(); },
   "lugar": (el) => { S.w.lugar = el.dataset.id; render(); },
   "presupuesto": (el) => { S.w.presupuesto = el.dataset.id; render(); },
+  "altura": (el) => { S.w.altura = el.dataset.id; render(); },
+  "dedicacion": (el) => { S.w.dedicacion = el.dataset.id; render(); },
+  "fuente": (el) => { S.agua.fuente = S.agua.fuente === el.dataset.id ? null : el.dataset.id; render(); },
+  "tratamiento": (el) => { S.agua.tratamiento = S.agua.tratamiento === el.dataset.id ? null : el.dataset.id; render(); },
+  "mes": (el) => { S.mes = parseInt(el.dataset.id, 10); render(); },
+  "filtro": (el) => { S.filtro = el.dataset.id; render(); },
   "crop-toggle": (el) => {
     const id = el.dataset.id;
     S.w.cultivos = S.w.cultivos.includes(id) ? S.w.cultivos.filter(c => c !== id) : [...S.w.cultivos, id];
     render();
   },
   "w-next": () => {
-    if (S.w.paso === 1) { S.w.area = (document.getElementById("f-area") || {}).value ?? S.w.area; }
-    if (S.w.paso === 4) { go("#/v4"); return; }
-    S.w.paso = Math.min(4, S.w.paso + 1); render();
+    const pasos = PASOS_WIZARD(S.w.modo);
+    if (pasos[S.w.paso - 1] === "lugar") {
+      S.w.area = (document.getElementById("f-area") || {}).value ?? S.w.area;
+    }
+    if (S.w.paso >= pasos.length) { go("#/v4"); return; }
+    S.w.paso = Math.min(pasos.length, S.w.paso + 1); render();
   },
-  "w-back": () => { S.w.paso = Math.max(1, S.w.paso - 1); render(); },
+  "w-back": () => {
+    if (S.w.paso > 1) { S.w.paso -= 1; render(); }
+    else { S.w.modo = null; render(); }          // regresa a la pregunta puerta
+  },
   "empezar-cultivo": () => { S.demo = "activo"; S.w.paso = 1; toast("¡Cultivo iniciado! Día 1: siembra. Sigue el montaje de la lista."); go("#/v7"); },
   "comparar": () => toast("Tu raíz flotante gana en costo y simplicidad para 1 m². Compara a fondo en la vista Detalle."),
   "agregar-cultivo": () => toast("Agregado a tu plan de siembra"),
@@ -756,7 +999,8 @@ document.addEventListener("click", e => {
 /* Capturas de inputs que viven entre renders */
 function refrescarBotonPaso1() {
   const btn = document.querySelector('[data-act="w-next"]');
-  if (!btn || S.w.paso !== 1) return;
+  if (!btn || !S.w.modo) return;
+  if (PASOS_WIZARD(S.w.modo)[S.w.paso - 1] !== "lugar") return;
   const ok = !!S.w.lugar && parseFloat(S.w.area) > 0;
   btn.disabled = !ok;
   btn.classList.toggle("deshabilitado", !ok);

@@ -14,6 +14,7 @@ const fuente = readFileSync(join(raiz, "js", "data.js"), "utf8");
 const D = new Function(`${fuente}\n;return RF_DATA;`)();
 
 const DUREZAS = ["Baja", "Media", "Alta", "Muy alta"];
+/* Las reglas de confianza del diagnóstico se prueban contra el motor en motor.test.mjs */
 const CONFIANZAS = ["alta", "media", "baja"];
 
 test("el catálogo de la app está presente y cada cultivo tiene ficha completa", () => {
@@ -60,6 +61,55 @@ test("el semáforo tiene bandas ordenadas y solapadas por severidad", () => {
   assert.ok(nivel.okMin > 0 && nivel.okMin < 100, "nivel: porcentaje fuera de rango");
 });
 
+test("las técnicas existen, declaran perfil completo y los pesos suman 1", () => {
+  assert.equal(D.tecnicas.length, 4, "el catálogo de técnicas es de cuatro");
+  const ejes = ["calor", "sarro", "espacio", "costo", "dedicacion", "rendimiento"];
+  for (const t of D.tecnicas) {
+    assert.ok(t.id && t.nombre && t.ic && t.costo && t.costoReciclado, `técnica ${t.id} incompleta`);
+    for (const e of ejes) assert.equal(typeof t.perfil[e], "number", `${t.id}: falta el eje ${e}`);
+    assert.ok(t.riesgo, `${t.id}: toda técnica debe declarar su punto débil`);
+    assert.ok(D.materialesPorTecnica[t.id], `${t.id}: falta la lista de materiales`);
+  }
+  for (const modo of ["A", "B", "C"]) {
+    const suma = Object.values(D.pesos[modo]).reduce((a, b) => a + b, 0);
+    assert.ok(Math.abs(suma - 1) < 1e-6, `pesos del modo ${modo} suman ${suma}`);
+    assert.ok(modo === "B" || D.pesos[modo].compatibilidad_cultivos > 0,
+      `los modos A y C puntúan cultivos; B no`);
+  }
+});
+
+test("los tratamientos de agua dicen qué corrigen y con qué letra chica", () => {
+  assert.ok(D.tratamientos.length >= 5);
+  const ids = D.tratamientos.map(t => t.id);
+  for (const id of ["ninguno", "reposo", "acidificar", "hervir", "osmosis"]) assert.ok(ids.includes(id), `falta ${id}`);
+  for (const t of D.tratamientos) {
+    assert.equal(typeof t.efecto, "number", `${t.id}: efecto inválido`);
+    assert.ok(t.efecto <= 0, `${t.id}: un tratamiento no puede endurecer el agua`);
+    if (t.id === "reposo") assert.match(t.letra, /NO ablanda/i, "el reposo debe declararse honesto");
+    if (t.id === "osmosis") assert.match(t.letra, /desperdicio/, "la ósmosis debe decir su costo hídrico");
+  }
+  assert.ok(D.fuentes.some(f => f.id === "cisterna"), "la cisterna de lluvia es la fuente regional: debe estar");
+});
+
+test("el catálogo ampliado trae categorías, ventana de siembra y compatibilidades", () => {
+  const CATS = ["hoja", "hierba", "fruto_ligero", "fruto_pesado", "raiz", "lenoso"];
+  assert.ok(D.cultivos.length >= 12, `catálogo demasiado corto: ${D.cultivos.length}`);
+  const tec = D.tecnicas.map(t => t.id);
+  for (const c of D.cultivos) {
+    assert.ok(CATS.includes(c.categoria), `${c.id}: categoría inválida (${c.categoria})`);
+    assert.ok(["alta", "media", "baja"].includes(c.tolerancia_calor), `${c.id}: tolerancia al calor inválida`);
+    if (c.meses !== "todo") {
+      assert.ok(Array.isArray(c.meses) && c.meses.every(m => m >= 1 && m <= 12), `${c.id}: ventana de siembra inválida`);
+    }
+    assert.deepEqual(Object.keys(c.compat).sort(), [...tec].sort(), `${c.id}: la matriz debe cubrir las 4 técnicas`);
+    for (const v of Object.values(c.compat)) assert.ok([0, 0.5, 1].includes(v), `${c.id}: valor de matriz inválido`);
+  }
+  /* reglas que el algoritmo necesita del catálogo */
+  assert.ok(D.cultivos.some(c => c.categoria === "raiz" && c.compat.dwc === 0), "la raíz exige sustrato");
+  assert.ok(D.cultivos.some(c => c.categoria === "fruto_pesado"), "debe existir fruto pesado para el filtro duro");
+  assert.ok(D.cultivos.some(c => c.categoria === "lenoso"), "debe existir hierba leñosa para el filtro duro");
+});
+
 test("el árbol de diagnóstico declara opciones completas y sin duplicados", () => {
   const donde = D.diag.donde.map(o => o.id);
   const como = D.diag.como.map(o => o.id);
@@ -69,32 +119,17 @@ test("el árbol de diagnóstico declara opciones completas y sin duplicados", ()
     assert.equal(new Set(lista).size, lista.length, `diag.${nombre} tiene ids duplicados`);
   }
   assert.ok(donde.includes("raices"), "el árbol debe cubrir raíces (pudrición)");
+  assert.ok(donde.includes("tallo"), "el árbol debe cubrir el tallo (el caso de confianza baja)");
   assert.ok(como.includes("amarillas"), "el árbol debe cubrir clorosis");
+  assert.deepEqual(tiempo, ["pocos", "semana", "mucho"], "S3 alimenta la modulación del diagnóstico");
 });
 
-test("toda respuesta del diagnóstico apunta a sintomas reales y declara confianza", () => {
-  const donde = new Set(D.diag.donde.map(o => o.id));
-  const como = new Set(D.diag.como.map(o => o.id));
-  const claves = Object.keys(D.diagResultados);
-  assert.ok(claves.length >= 3, "el árbol de causas quedó vacío");
-  for (const clave of claves) {
-    const [parte, sintoma] = clave.split("|");
-    assert.equal(clave.split("|").length, 2, `${clave}: la clave debe ser "donde|como"`);
-    assert.ok(parte === "*" || donde.has(parte), `${clave}: "donde" no existe en el árbol`);
-    assert.ok(como.has(sintoma), `${clave}: "como" no existe en el árbol`);
-    const r = D.diagResultados[clave];
-    assert.ok(r.causa, `${clave}: sin causa`);
-    assert.ok(CONFIANZAS.includes(r.confianza), `${clave}: confianza inválida (${r.confianza})`);
-    assert.ok(Array.isArray(r.acciones) && r.acciones.length >= 2, `${clave}: faltan acciones en orden`);
-    for (const a of r.acciones) assert.ok(a.length > 10, `${clave}: acción demasiado vaga`);
-  }
-});
-
-test("la confianza baja existe como salida diseñada del diagnóstico", () => {
-  const conBaja = Object.entries(D.diagResultados).filter(([, r]) => r.confianza === "baja");
-  assert.ok(conBaja.length >= 1, "el árbol debe tener al menos una salida de confianza baja");
-  const conComodin = Object.keys(D.diagResultados).filter(k => k.startsWith("*|"));
-  assert.ok(conComodin.length >= 1, "debe existir un comodín para combinaciones no catalogadas");
+test("el catálogo de la home cubre las cuatro combinaciones que filtran el veredicto", () => {
+  const hoja = D.cultivos.filter(c => c.categoria === "hoja").length;
+  assert.ok(hoja >= 4, "el sureste siembra hoja casi todo el año: faltan hojas");
+  assert.ok(D.cultivos.filter(c => c.meses === "todo").length >= 4, "debe haber cultivos de todo el año");
+  assert.ok(D.cultivos.filter(c => c.meses !== "todo" && c.meses.includes(12)).length >= 3,
+    "diciembre debe ofrecer variedad: es la ventana fresca");
 });
 
 test("el diagnóstico por foto declara su nivel de confianza", () => {
