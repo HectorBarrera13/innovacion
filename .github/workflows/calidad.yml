@@ -1,0 +1,37 @@
+name: calidad
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dominio:
+    name: Pruebas de contenido, enlaces y sintaxis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Suite de contratos del contenido y del app-shell
+        run: node --test
+      - name: Validación de marcado
+        run: npx -y html-validate index.html
+      - name: Enlaces del documento de la propuesta
+        run: npx -y linkinator index.html --recurse --skip "^https?://"
+
+  accesibilidad:
+    name: Contraste y semántica (WCAG 2.1 AA)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Autoevaluación documentada de accesibilidad
+        run: node --test tests/accesibilidad.test.mjs

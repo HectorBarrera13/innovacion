@@ -1,0 +1,18 @@
+# Sistema
+.DS_Store
+node_modules/
+_site/
+*.log
+
+# Acervo interno del proyecto — NO se publica (pendiente de registro de marca,
+# depósito INDAUTOR y definición del Diseño Industrial). Ver README «Qué no está aquí».
+docs/especificacion.md
+docs/kits.md
+docs/catalogo-cultivos.md
+docs/diseno-flujo-wizard-veredicto.md
+kits/
+
+# Datos de investigación: el instrumento y los conteos sí se publican
+# (docs/instrumento-encuesta.md); las respuestas individuales no.
+Formulario*.csv
+*.xlsx
