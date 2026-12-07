@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Raíz Fresca · Prototipo</title>
   <meta name="description" content="Prototipo navegable de Raíz Fresca — cultiva en casa, sin ser experto.">
-  <meta name="theme-color" content="#1F2A1E">
+  <meta name="theme-color" content="#F5F2EA">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,15 +14,21 @@
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-  <div class="app" id="app">
-    <div class="offline-banner" id="offline-banner" hidden>
-      <span aria-hidden="true">📴</span> Sin conexión — el prototipo funciona desde caché (en esta versión de demostración los registros no se conservan al recargar).
+  <div class="escenario">
+    <aside class="desk-info" id="desk-info" aria-label="Acerca del prototipo"></aside>
+    <div class="app" id="app">
+      <div class="status-bar" aria-hidden="true">
+        <span>9:41</span><span class="isla"></span><span class="sist" id="status-icons"></span>
+      </div>
+      <div class="offline-banner" id="offline-banner" hidden>
+        <span aria-hidden="true">📴</span> Sin conexión — el prototipo funciona desde caché (en esta versión de demostración los registros no se conservan al recargar).
+      </div>
+      <main class="screen" id="screen" aria-live="polite"></main>
+      <nav class="bottom-nav" id="bottom-nav" aria-label="Navegación principal" hidden></nav>
+      <div class="toast" id="toast" role="status" hidden></div>
     </div>
-    <main class="screen" id="screen" aria-live="polite"></main>
-    <nav class="bottom-nav" id="bottom-nav" aria-label="Navegación principal" hidden></nav>
   </div>
-  <p class="demo-note">Prototipo con datos ilustrativos · Raíz Fresca · Sureste Innova</p>
-  <div class="toast" id="toast" role="status" hidden></div>
+  <p class="demo-note">Prototipo con datos ilustrativos · Raíz Fresca</p>
   <script src="js/icons.js"></script>
   <script src="js/data.js"></script>
   <script src="js/motor.js"></script>
