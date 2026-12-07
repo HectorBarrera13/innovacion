@@ -1,5 +1,5 @@
 /* Raíz Fresca · Service worker mínimo: caché app-shell para demo sin conexión */
-const CACHE = "raizfresca-v3";
+const CACHE = "raizfresca-v4";
 const ARCHIVO = [
   "./",
   "index.html",

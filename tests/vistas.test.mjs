@@ -102,7 +102,8 @@ test("V3 arranca con la pregunta puerta y los pasos dependen del modo", () => {
 
 test("V2 pregunta qué haces con el agua y muestra la dureza efectiva", () => {
   const app = entorno();
-  Object.assign(app.S.agua, { modo: "zona", zona: "merida", fuente: "cisterna", tratamiento: "acidificar" });
+  // la pregunta E10 y el resultado viven en la última pantalla del paso de agua
+  Object.assign(app.S.agua, { modo: "zona", zona: "merida", fuente: "cisterna", tratamiento: "acidificar", paso: 4 });
   const html = app.v2();
   assert.match(html, /¿Qué agua vas a usar y qué le haces\?/);
   assert.match(html, /Dureza efectiva para el cálculo/);

@@ -8,7 +8,7 @@ const S = {
   demo: "nuevo",              // "nuevo" (flujo A) | "activo" (Daniela, día 12)
   offline: false,             // simulación de sin conexión
   agua: { modo: null, zona: null, ph: "", dureza: "", ec: "", error: null,
-          fuente: null, tratamiento: null },
+          fuente: null, tratamiento: null, paso: 1, origen: null },
   w: { paso: 1, modo: null, lugar: null, area: "", luz: 6, tarde: false,
        altura: null, presupuesto: null, reciclado: false, dedicacion: null,
        cultivos: ["lechuga", "cilantro"] },
@@ -38,12 +38,27 @@ const $nav = document.getElementById("bottom-nav");
 const $offline = document.getElementById("offline-banner");
 
 function go(hash) { location.hash = hash; window.scrollTo(0, 0); }
+const enFrame = f => (window.requestAnimationFrame ? window.requestAnimationFrame(f) : setTimeout(f, 16));
 function toast(msg) {
   const t = document.getElementById("toast");
   t.textContent = msg; t.hidden = false;
-  clearTimeout(toast._t);
-  toast._t = setTimeout(() => (t.hidden = true), 2600);
+  clearTimeout(toast._t); clearTimeout(toast._o);
+  enFrame(() => enFrame(() => t.classList.add("visible")));
+  toast._t = setTimeout(() => {
+    t.classList.remove("visible");
+    toast._o = setTimeout(() => (t.hidden = true), 240);
+  }, 2600);
 }
+
+/* Barra de progreso que crece desde el valor anterior (transición entre pasos) */
+let progresoPrevio = 0;
+function barraProgreso(pct, attrs = "") {
+  const html = `<div class="progress"${attrs}><div style="width:${pct}%;--desde:${progresoPrevio}%"></div></div>`;
+  progresoPrevio = pct;
+  return html;
+}
+/* Agrupa los botones principales en la zona del pulgar (barra fija abajo) */
+const acciones = html => `<div class="acciones">${html}</div>`;
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 function flujoHeader(titulo, atras = "#/v7", paso = null, atrasAct = null) {
@@ -102,8 +117,8 @@ function grafiaMediciones() {
     ${d.map((m, i) => `<circle cx="${x(i)}" cy="${yPh(m.ph)}" r="3.5"><title>Día ${m.dia}: pH ${m.ph}</title></circle>`).join("")}
     ${d.map((m, i) => `<circle class="temp" cx="${x(i)}" cy="${yT(m.tempSol)}" r="3"><title>Día ${m.dia}: ${m.tempSol} °C</title></circle>`).join("")}
     ${d.map((m, i) => `<text x="${x(i) - 8}" y="${H - 6}">d${m.dia}</text>`).join("")}
-    <text x="${W - 92}" y="12" fill="#2F6B40">— pH</text>
-    <text x="${W - 52}" y="12" fill="#8A6114">--- °C</text>
+    <text class="ley-ph" x="${W - 92}" y="12">— pH</text>
+    <text class="ley-temp" x="${W - 52}" y="12">--- °C</text>
   </svg>`;
 }
 
@@ -114,8 +129,36 @@ function grafiaMediciones() {
 /* ---------- V1. Bienvenida y registro (Prototipo) ---------- */
 function v1() {
   const err = S.loginError;
-  return `<div class="screen-inner center" style="padding-top:26px">
-    ${logoPlant(112)}
+  /* Pantalla de registro: el logo rebota y sube, y solo queda el formulario */
+  if (S.showForm) {
+    return `<div class="screen-inner registro">
+    <button class="back" data-act="cerrar-form" aria-label="Volver a la bienvenida">${icon("chevron-left", 20)}</button>
+    <div class="registro-hero">
+      <div class="hero-logo">${logoPlant(72)}</div>
+      <div class="brand">Crea tu cuenta</div>
+      <p class="subtitle">Cultiva en casa, sin ser experto</p>
+    </div>
+    <div id="form-cuenta">
+      <label class="campo" for="email">Correo</label>
+      <input type="email" id="email" placeholder="tucorreo@ejemplo.com" autocomplete="email" class="${err ? "invalido" : ""}" value="${esc((S.login || {}).email || "")}">
+      <label class="campo" for="pass">Contraseña</label>
+      <input type="password" id="pass" placeholder="Mínimo 8 caracteres" autocomplete="new-password" value="${esc((S.login || {}).pass || "")}">
+      <div class="checkbox-fila">
+        <input type="checkbox" id="consent" ${(S.login || {}).consent ? "checked" : ""}>
+        <label for="consent">Acepto el <a href="#" data-act="privacidad">aviso de privacidad</a>. Tus datos solo se usan para tus recomendaciones y no se comparten sin tu permiso.</label>
+      </div>
+      ${err ? `<div class="error-card" role="alert">${err}</div>` : ""}
+    </div>
+    <div class="spacer"></div>
+    <div class="registro-pie">
+      <button class="btn primario" data-act="registrarse">Crear cuenta y continuar</button>
+      <p class="small muted center mt16">¿Ya tienes cuenta? <a href="#" data-go="#/v2">Iniciar sesión</a></p>
+      <p class="small muted center">¿Solo quieres curiosear? <a href="#" data-act="ver-daniela">Ver la app como Daniela (cultivo en día 12)</a></p>
+    </div>
+  </div>`;
+  }
+  return `<div class="screen-inner center bienvenida" style="padding-top:20px">
+    <div class="hero-logo">${logoPlant(104)}</div>
     <div class="brand">Raíz Fresca</div>
     <p class="subtitle">Cultiva en casa, sin ser experto</p>
     <div class="puntos-valores" style="text-align:left">
@@ -125,93 +168,98 @@ function v1() {
     </div>
     <button class="btn primario" data-act="crear-cuenta">Crear cuenta</button>
     <button class="btn contorno" data-go="#/v2">Iniciar sesión</button>
-    ${err ? `<div class="error-card" role="alert">${err}</div>` : ""}
-    <div id="form-cuenta" ${S.showForm ? "" : "hidden"}>
-      <label class="campo" for="email">Correo</label>
-      <input type="email" id="email" placeholder="tucorreo@ejemplo.com" autocomplete="email" class="${err ? "invalido" : ""}" value="${esc((S.login || {}).email || "")}">
-      <label class="campo" for="pass">Contraseña</label>
-      <input type="password" id="pass" placeholder="Mínimo 8 caracteres" autocomplete="new-password" value="${esc((S.login || {}).pass || "")}">
-      <div class="checkbox-fila">
-        <input type="checkbox" id="consent" ${(S.login || {}).consent ? "checked" : ""}>
-        <label for="consent">Acepto el <a href="#" data-act="privacidad">aviso de privacidad</a>. Tus datos solo se usan para tus recomendaciones y no se comparten sin tu permiso.</label>
-      </div>
-      <button class="btn primario" data-act="registrarse">Crear cuenta y continuar</button>
-    </div>
     <p class="small muted mt16">¿Solo quieres curiosear? <a href="#" data-act="ver-daniela">Ver la app como Daniela (cultivo en día 12)</a></p>
   </div>`;
 }
 
 /* ---------- V2. Zona y agua (Prototipo) ---------- */
+/* Las tiras cuentan también después de guardarlas (modo "listo") */
+const usaTiras = a => a.modo === "tiras" || (a.modo === "listo" && a.origen === "tiras");
+const aguaLista = a => (a.modo === "zona" && !!a.zona) || a.modo === "listo";
+
+/* ---------- V2. Zona y agua, en cuatro pantallas (Prototipo) ----------
+   1 · cómo conocemos tu agua   2 · zona o tiras   3 · de dónde sale   4 · qué le haces + resultado */
 function v2() {
   const a = S.agua;
-  let detalle = "";
+  const paso = a.paso || 1;
   const ef = RF_MOTOR.durezaEfectiva(
-    { zonaId: a.zona, durezaCustom: a.dureza && a.modo === "tiras" ? gradoDureza(a.dureza) : null,
+    { zonaId: a.zona, durezaCustom: a.dureza && usaTiras(a) ? gradoDureza(a.dureza) : null,
       fuente: a.fuente, tratamiento: a.tratamiento }, S.mes);
+  let cuerpo = "", puede = true, aviso = "", siguiente = `data-act="agua-next"`, txtSiguiente = "Siguiente";
 
-  if (a.modo === "zona" && a.zona) {
+  if (paso === 1) {
+    const selZona = a.modo === "zona" || (a.modo === "listo" && a.origen !== "tiras") ? "seleccionado" : "";
+    const selMedidas = usaTiras(a) ? "seleccionado" : "";
+    cuerpo = `<h3 class="sub">¿Cómo conocemos tu agua?</h3>
+      <p class="muted">La app conoce el agua de tu región para darte recomendaciones locales. No necesitas sensores.</p>
+      <button class="opcion ${selZona}" data-act="modo-zona">
+        <span class="emoji">${icon("map-pin", 24)}</span><span class="txt"><strong>Elegir mi zona</strong><span>Rápido: usamos el perfil de agua de tu municipio</span></span>
+      </button>
+      <button class="opcion ${selMedidas}" data-act="modo-tiras">
+        <span class="emoji">${icon("flask", 24)}</span><span class="txt"><strong>Tengo tiras reactivas</strong><span>Ingresa tus propias medidas de pH y dureza</span></span>
+      </button>
+      <div class="info-card"><strong>¿Por qué importa el agua dura?</strong><br>El sureste tiene agua con mucho calcio. Aunque tu solución tenga nutrientes, el pH alto los "bloquea": la planta pasa hambre con la mesa puesta.</div>`;
+    puede = !!a.modo;
+    if (!puede) aviso = "Elige una opción para continuar.";
+  } else if (paso === 2 && !usaTiras(a)) {
     const z = RF_DATA.zonas.find(z => z.id === a.zona);
-    detalle = `<div class="info-card">
-      <strong>Perfil de agua de ${esc(z.nombre)}</strong><br>
-      Dureza de la red: ${z.dureza} · pH típico: ${z.phTipico}${z.sarro ? ` · ${icon("alert-triangle", 14)} riesgo de sarro en tuberías y depósitos` : ""}
-      <p class="small" style="margin-top:6px">${RF_DATA.aguaPerfil.nota}</p>
-    </div>
-    ${bloqueE10(a, ef)}`;
-  }
-  if (a.modo === "listo") {
-    const z = RF_DATA.zonas.find(z => z.id === a.zona);
-    detalle = `<div class="info-card">${icon("check-circle", 16)} <strong>Perfil de agua cargado.</strong> ${z ? esc(z.nombre) : "Tiras reactivas"} · usaremos estos datos para tus recomendaciones. Puedes cambiarlo cuando quieras desde Perfil.</div>
-    ${bloqueE10(a, ef)}`;
-  }
-  if (a.modo === "tiras") {
-    detalle = `<label class="campo" for="f-ph">pH del agua</label>
+    cuerpo = `<h3 class="sub">¿En qué zona vives?</h3>
+      <select id="sel-zona" aria-label="Elige tu zona">
+        <option value="">Selecciona tu zona…</option>
+        ${RF_DATA.zonas.map(z => `<option value="${z.id}" ${a.zona === z.id ? "selected" : ""}>${esc(z.nombre)}</option>`).join("")}
+      </select>
+      ${z ? `<div class="info-card aparece">
+        <strong>Perfil de agua de ${esc(z.nombre)}</strong><br>
+        Dureza de la red: ${z.dureza} · pH típico: ${z.phTipico}${z.sarro ? ` · ${icon("alert-triangle", 14)} riesgo de sarro en tuberías y depósitos` : ""}
+        <p class="small" style="margin-top:6px">${RF_DATA.aguaPerfil.nota}</p>
+      </div>` : `<p class="ya-ayuda">Usamos el perfil de agua de tu municipio: dureza, pH típico y riesgo de sarro.</p>`}`;
+    puede = !!a.zona;
+    if (!puede) aviso = "Selecciona tu zona para ver su perfil de agua.";
+  } else if (paso === 2) {
+    cuerpo = `<h3 class="sub">Tus medidas con tiras reactivas</h3>
+      ${a.modo === "listo" ? `<div class="info-card">${icon("check-circle", 16)} <strong>Perfil de agua cargado.</strong> Tiras reactivas · usaremos estos datos para tus recomendaciones. Puedes cambiarlo cuando quieras desde Perfil.</div>` : ""}
+      <label class="campo" for="f-ph">pH del agua</label>
       <input type="number" id="f-ph" step="0.1" min="0" max="14" value="${a.ph}" placeholder="ej. 7.4">
       <label class="campo" for="f-dureza">Dureza (ppm de calcio)</label>
       <input type="number" id="f-dureza" step="10" min="0" max="800" value="${a.dureza}" placeholder="ej. 250">
-      <p class="ya-ayuda">¿No tienes tiras de dureza? Mide con las de acuario o deja este paso y elige una zona.</p>
+      <p class="ya-ayuda">¿No tienes tiras de dureza? Mide con las de acuario o regresa y elige una zona.</p>
       <label class="campo" for="f-ec">Conductividad EC (opcional, µS/cm)</label>
       <input type="number" id="f-ec" step="10" min="0" max="2000" value="${a.ec}" placeholder="si tienes medidor">
-      ${a.error ? `<div class="error-card" role="alert">${a.error}</div>` : ""}
-      ${bloqueE10(a, ef)}
-      <button class="btn chip-btn mt8" data-act="guardar-tiras">Guardar mi perfil de agua</button>`;
+      ${a.error ? `<div class="error-card" role="alert">${a.error}</div>` : ""}`;
+    siguiente = `data-act="guardar-tiras"`; txtSiguiente = "Guardar y seguir";
+  } else if (paso === 3) {
+    cuerpo = `<div class="eyebrow mt8">¿Qué agua vas a usar y qué le haces?</div>
+      <h3 class="sub" style="margin-top:6px">¿De dónde sale el agua que vas a usar?</h3>
+      ${RF_DATA.fuentes.map(f => `<button class="opcion compacta ${a.fuente === f.id ? "seleccionado" : ""}" data-act="fuente" data-id="${f.id}">
+        <span class="txt"><strong>${esc(f.texto)}</strong><span>${esc(f.nota)}</span></span></button>`).join("")}`;
+    if (!a.fuente) aviso = "Si no lo sabes, puedes seguir: usaremos el perfil de tu zona.";
+  } else {
+    cuerpo = `<div class="eyebrow mt8">¿Qué agua vas a usar y qué le haces?</div>
+      <h3 class="sub" style="margin-top:6px">¿Le haces algo antes de usarla?</h3>
+      <div class="opcion-grid compacta">
+        ${RF_DATA.tratamientos.map(t => `<button class="opcion ${a.tratamiento === t.id ? "seleccionado" : ""}" data-act="tratamiento" data-id="${t.id}">
+          <span class="txt"><strong>${esc(t.texto)}</strong></span></button>`).join("")}
+      </div>
+      <div class="card plana resultado-agua">
+        <div class="fila-dato"><span>Dureza efectiva para el cálculo</span>
+          <strong class="${ef.grado === "Baja" ? "ok" : ef.grado === "Media" ? "dorado" : "fuera"}">${ef.grado}${ef.cambio ? " (ajustada por tu tratamiento)" : ""}</strong></div>
+        ${ef.nota ? `<p class="small muted">${esc(ef.nota)}</p>` : ""}
+        ${a.fuente === "cisterna" ? `<p class="small">La cisterna es estacional: de junio a octubre está llena de lluvia y tu agua sale blanda; en abril vuelve el sarro. El veredicto se calcula con el mes de hoy (${RF_MOTOR.NOMBRE_MES[S.mes]}).</p>` : ""}
+      </div>
+      ${a.tratamiento === "reposo" ? `<div class="warn-card">${icon("alert-triangle", 16)} El agua reposada quita el cloro, pero <strong>no ablanda</strong>: el sarro sigue ahí. No te va a cambiar la recomendación.</div>` : ""}`;
+    puede = aguaLista(a);
+    siguiente = `data-go="#/v3"`; txtSiguiente = "Continuar";
   }
-  const puedeContinuar = (a.modo === "zona" && a.zona) || a.modo === "listo";
-  return `${flujoHeader("Tu zona y tu agua", "#/v1", "Paso 1 de 2")}
-    <p>La app conoce el agua de tu región para darte recomendaciones locales. No necesitas sensores.</p>
-    <button class="opcion ${a.modo === "zona" ? "seleccionado" : ""}" data-act="modo-zona">
-      <span class="emoji">${icon("map-pin", 24)}</span><span class="txt"><strong>Elegir mi zona</strong><span>Rápido: usamos el perfil de agua de tu municipio</span></span>
-    </button>
-    ${a.modo === "zona" ? `<select id="sel-zona" aria-label="Elige tu zona" style="margin-bottom:12px">
-      <option value="">Selecciona tu zona…</option>
-      ${RF_DATA.zonas.map(z => `<option value="${z.id}" ${a.zona === z.id ? "selected" : ""}>${esc(z.nombre)}</option>`).join("")}
-    </select>` : ""}
-    <button class="opcion ${a.modo === "tiras" ? "seleccionado" : ""}" data-act="modo-tiras">
-      <span class="emoji">${icon("flask", 24)}</span><span class="txt"><strong>Tengo tiras reactivas</strong><span>Ingresa tus propias medidas de pH y dureza</span></span>
-    </button>
-    ${detalle}
-    <div class="info-card"><strong>¿Por qué importa el agua dura?</strong><br>El sureste tiene agua con mucho calcio. Aunque tu solución tenga nutrientes, el pH alto los "bloquea": la planta pasa hambre con la mesa puesta.</div>
-    <div class="spacer"></div>
-    ${!a.modo ? `<p class="small muted">Elige una opción para continuar.</p>` : ""}
-    ${a.modo === "zona" && !a.zona ? `<p class="small muted">Selecciona tu zona para ver su perfil de agua.</p>` : ""}
-    <button class="btn primario ${puedeContinuar ? "" : "deshabilitado"}" ${puedeContinuar ? 'data-go="#/v3"' : "disabled"}>Continuar</button>`;
-}
 
-/* E10: qué haces con tu agua — la variable que cambia el veredicto (spec §5.6) */
-function bloqueE10(a, ef) {
-  return `<h3 class="sub">¿Qué agua vas a usar y qué le haces?</h3>
-    <div class="chip-fila">
-      ${RF_DATA.fuentes.map(f => `<button class="btn chip-btn ${a.fuente === f.id ? "seleccionado" : ""}"
-        data-act="fuente" data-id="${f.id}" title="${esc(f.nota)}">${esc(f.texto)}</button>`).join("")}
-    </div>
-    <div class="chip-fila">
-      ${RF_DATA.tratamientos.map(t => `<button class="btn chip-btn ${a.tratamiento === t.id ? "seleccionado" : ""}"
-        data-act="tratamiento" data-id="${t.id}">${esc(t.texto)}</button>`).join("")}
-    </div>
-    <div class="fila-dato"><span>Dureza efectiva para el cálculo</span>
-      <strong class="${ef.grado === "Baja" ? "ok" : ef.grado === "Media" ? "dorado" : "fuera"}">${ef.grado}${ef.cambio ? " (ajustada por tu tratamiento)" : ""}</strong></div>
-    ${ef.nota ? `<p class="small muted">${esc(ef.nota)}</p>` : ""}
-    ${a.fuente === "cisterna" ? `<p class="small">La cisterna es estacional: de junio a octubre está llena de lluvia y tu agua sale blanda; en abril vuelve el sarro. El veredicto se calcula con el mes de hoy (${RF_MOTOR.NOMBRE_MES[S.mes]}).</p>` : ""}
-    ${RF_DATA.tratamientos.find(t => t.id === "reposo") && a.tratamiento === "reposo" ? `<div class="warn-card">${icon("alert-triangle", 16)} El agua reposada quita el cloro, pero <strong>no ablanda</strong>: el sarro sigue ahí. No te va a cambiar la recomendación.</div>` : ""}`;
+  return `${flujoHeader("Tu zona y tu agua", "#/v1", "Paso 1 de 2", paso > 1 ? "agua-back" : null)}
+    ${barraProgreso((paso / 4) * 100, ` role="progressbar" aria-label="Avance del perfil de agua" aria-valuenow="${paso}" aria-valuemax="4"`)}
+    ${cuerpo}
+    <div class="spacer"></div>
+    ${acciones(`${aviso ? `<p class="small muted" role="status">${aviso}</p>` : ""}
+    <div class="btn-fila">
+      ${paso > 1 ? `<button class="btn contorno" data-act="agua-back">Atrás</button>` : ""}
+      <button class="btn primario ${puede ? "" : "deshabilitado"}" ${puede ? siguiente : "disabled"}>${txtSiguiente}</button>
+    </div>`)}`;
 }
 
 function gradoDureza(ppm) {
@@ -243,7 +291,7 @@ function v3() {
       <div class="info-card">${icon("compass", 16)} Esta pregunta cambia el orden de lo que importa:
         si no sabes qué sembrar, el espacio y el agua pesan más que la compatibilidad de cultivos.</div>
       <div class="spacer"></div>
-      <button class="btn primario" data-act="w-next">Empezar</button>`;
+      ${acciones(`<button class="btn primario" data-act="w-next">Empezar</button>`)}`;
   }
 
   const pasos = PASOS_WIZARD(w.modo);
@@ -299,13 +347,13 @@ function v3() {
   } else {
     cuerpo = `<h3 class="sub">¿Qué te gustaría cosechar?</h3>
       <p class="muted">Puedes elegir varios. Lo que marques aquí define la compatibilidad en el cálculo.</p>
-      ${RF_DATA.cultivos.map(c => {
+      <div class="opcion-grid cultivos-grid">${RF_DATA.cultivos.map(c => {
         const sel = w.cultivos.includes(c.id);
         return `<button class="opcion ${sel ? "seleccionado" : ""}" data-act="crop-toggle" data-id="${c.id}">
           <span class="emoji">${c.emoji}</span><span class="txt"><strong>${c.nombre}</strong>
           <span>${c.dificultad} · ${c.ciclo}${c.meses !== "todo" ? " · temporada " + temporadaTexto(c.meses) : ""}</span></span>
           ${sel ? '<span class="chip">✓ elegido</span>' : ""}</button>`;
-      }).join("")}
+      }).join("")}</div>
       <div class="card plana mt16"><strong>Resumen</strong>
         <div class="fila-dato"><span>Modo</span><strong>${w.modo === "A" ? "Sé qué sembrar" : w.modo === "B" ? "No sé qué sembrar" : "Preferencia blanda"}</strong></div>
         <div class="fila-dato"><span>Lugar</span><strong>${esc((RF_DATA.lugares.find(l => l.id === w.lugar) || {}).texto || "—")} · ${esc(w.area || "—")} m²</strong></div>
@@ -321,14 +369,14 @@ function v3() {
 
   const esUltimo = paso === pasos.length;
   return `${flujoHeader("Diseño guiado", paso === 1 ? "#/v2" : null, `Paso ${paso} de ${pasos.length}`, paso === 1 ? null : "w-back")}
-    <div class="progress" role="progressbar" aria-valuenow="${paso}" aria-valuemax="${pasos.length}"><div style="width:${(paso / pasos.length) * 100}%"></div></div>
+    ${barraProgreso((paso / pasos.length) * 100, ` role="progressbar" aria-valuenow="${paso}" aria-valuemax="${pasos.length}"`)}
     ${cuerpo}
     <div class="spacer"></div>
-    ${!puede ? `<p class="small muted" role="status">Completa este paso para continuar.</p>` : ""}
+    ${acciones(`${!puede ? `<p class="small muted" role="status">Completa este paso para continuar.</p>` : ""}
     <div class="btn-fila">
       ${paso > 1 ? `<button class="btn contorno" data-act="w-back">Atrás</button>` : ""}
-      <button class="btn primario ${puede ? "" : "deshabilitado"}" ${puede ? `data-act="w-next"` : "disabled"}>${esUltimo ? "Ver mi recomendación" : "Siguiente"}</button>
-    </div>`;
+      <button class="btn primario ${puede ? "" : "deshabilitado"}" data-act="w-next" ${puede ? "" : "disabled"}>${esUltimo ? "Ver mi recomendación" : "Siguiente"}</button>
+    </div>`)}`;
 }
 
 function temporadaTexto(meses) {
@@ -344,7 +392,7 @@ function entradasWizard() {
     modo: w.modo || "A", cultivos: w.cultivos, lugar: w.lugar || "balcon",
     area: parseFloat(w.area) || 1, altura: w.altura || "ninguna", luz: w.luz, tarde: w.tarde,
     presupuesto: w.presupuesto || "p2", reciclado: w.reciclado, dedicacion: w.dedicacion || "alta",
-    agua: { zonaId: S.agua.zona, durezaCustom: S.agua.modo === "tiras" ? gradoDureza(S.agua.dureza) : null,
+    agua: { zonaId: S.agua.zona, durezaCustom: usaTiras(S.agua) ? gradoDureza(S.agua.dureza) : null,
             fuente: S.agua.fuente, tratamiento: S.agua.tratamiento }
   };
 }
@@ -373,7 +421,7 @@ function v4() {
     const t = r.optimo;
     return `<div class="card destacada">
       <div class="eyebrow">✅ Óptimo</div>
-      <div class="card-titulo" style="font-size:19px;margin-top:4px">${icon(t.tecnica.ic, 22)} ${t.tecnica.plantas} plantas · ${esc(t.tecnica.nombre)}</div>
+      <div class="card-titulo titulo-optimo">${icon(t.tecnica.ic, 22)} ${t.tecnica.plantas} plantas · ${esc(t.tecnica.nombre)}</div>
       <div class="mt8">
         <span class="chip">${esc(e.reciclado ? t.tecnica.costoReciclado : t.tecnica.costo)}</span>
         <span class="chip">${esc(t.tecnica.dificultad)}</span>
@@ -419,8 +467,8 @@ function v4() {
     ${r.descartadas.length ? `<h3 class="sub">⛔ Lo que no puede ir aquí</h3>${r.descartadas.map(tarjetaDescarte).join("")}` : ""}
     ${e.modo === "A" ? "" : `<h3 class="sub">Cultivos sugeridos para ${RF_MOTOR.NOMBRE_MES[S.mes]}</h3>${listaCultivos(r.cultivos_sugeridos)}`}
     <div class="info-card">${icon("shield", 16)} Los costos y rangos de este prototipo son <strong>ilustrativos</strong>: la calibración fina se valida con fuente técnica y con el piloto.</div>
-    <div class="spacer mt16"></div>
-    <button class="btn primario" data-act="empezar-cultivo">Empezar este cultivo</button>`;
+    <div class="spacer"></div>
+    ${acciones(`<button class="btn primario" data-act="empezar-cultivo">Empezar este cultivo</button>`)}`;
 }
 
 function listaCultivos(items) {
@@ -438,21 +486,21 @@ function v5() {
   const total = det.materiales.reduce((s, m) => s + m.costo, 0);
   return `${flujoHeader("Tu sistema, paso a paso", "#/v4")}
     <div class="card verde-oscuro center">
-      <div style="display:flex;justify-content:center;padding:6px 0">${logoPlant(92)}</div>
-      <h3 class="sub" style="color:#fff;margin:6px 0 0">${esc(tec.nombre)}</h3>
-      <p class="small" style="color:#C9D3C4">${esc(det.resumen)}</p>
+      <div class="sistema-hero">${logoPlant(92, true)}</div>
+      <h3 class="sub">${esc(tec.nombre)}</h3>
+      <p class="small texto-claro">${esc(det.resumen)}</p>
     </div>
-    <div class="chip-fila" style="margin-bottom:4px">
+    <div class="chip-fila">
       <span class="chip">${esc(tec.huella)}</span>
       <span class="chip">${esc(tec.altura)}</span>
       <span class="chip">${tec.plantas} plantas</span>
       <span class="chip">${esc(tec.dificultad)}</span>
     </div>
     <h3 class="sub">Lista de materiales</h3>
-    ${det.materiales.map(m => `<div class="fila-dato">
+    <div class="grupo">${det.materiales.map(m => `<div class="fila-dato">
       <span>${esc(m.item)}${m.alternativo ? `<br><em class="small muted">${icon("recycle", 13)} reciclado: ${esc(m.alternativo)}</em>` : ""}${m.nota ? ` <span class="chip gris">${m.nota}</span>` : ""}</span>
       <strong>$${m.costo}</strong></div>`).join("")}
-    <div class="fila-dato"><span><strong>Total estimado (híbrido, ilustrativo)</strong></span><strong style="color:var(--verde)">$${total}</strong></div>
+    <div class="fila-dato"><span><strong>Total estimado (híbrido, ilustrativo)</strong></span><strong class="total">$${total}</strong></div></div>
     <p class="small muted">${tec.id === "dwc" || tec.id === "sub" ? "Este sistema no requiere bomba de aire." : "Este sistema requiere bomba: entra en el costo llave en mano."}</p>
     <h3 class="sub">Montaje</h3>
     ${det.montaje.map((p, i) => `<div class="tarea"><input type="checkbox" id="m${i}">
@@ -463,7 +511,7 @@ function v5() {
       <button class="btn contorno" data-act="guardar-lista">Guardar lista</button>
       <button class="btn fantasma" data-act="compartir">Compartir</button>
     </div>
-    <button class="btn primario" data-act="empezar-cultivo">Empezar este cultivo</button>`;
+    ${acciones(`<button class="btn primario" data-act="empezar-cultivo">Empezar este cultivo</button>`)}`;
 }
 
 /* ---------- V6. Ficha de cultivo (Prototipo) ---------- */
@@ -475,27 +523,28 @@ function v6(cropId) {
   const ganadora = (r.optimo && r.optimo.id) || (r.empate && r.empate[0].id) || null;
   const enTemporada = c.meses === "todo" || c.meses.includes(S.mes);
   return `${flujoHeader(c.nombre, "#/v17")}
-    <div class="card center"><div style="font-size:52px">${c.emoji}</div>
+    <div class="card center"><div class="ficha-hero" aria-hidden="true">${c.emoji}</div>
       <div class="mt8">
         <span class="chip ${c.apto ? "" : "rojo"}">${esc(c.idoneidad)}</span>
         <span class="chip ${enTemporada ? "" : "dorado"}">${enTemporada ? "en temporada" : "fuera de temporada"}</span>
       </div></div>
     ${c.aviso ? `<div class="warn-card">${icon("alert-triangle", 17)} ${esc(c.aviso)}</div>` : ""}
-    <div class="fila-dato"><span>Ciclo aproximado</span><strong>${esc(c.ciclo)}</strong></div>
+    <div class="grupo"><div class="fila-dato"><span>Ciclo aproximado</span><strong>${esc(c.ciclo)}</strong></div>
     <div class="fila-dato"><span>Luz necesaria</span><strong>${esc(c.luz)}</strong></div>
     <div class="fila-dato"><span>Temperatura</span><strong>${esc(c.temp)}</strong></div>
     <div class="fila-dato"><span>Dificultad</span><strong>${esc(c.dificultad)}</strong></div>
     <div class="fila-dato"><span>Ventana de siembra (sureste)</span><strong>${c.meses === "todo" ? "todo el año" : temporadaTexto(c.meses)}</strong></div>
-    <div class="fila-dato"><span>Tolerancia al calor</span><strong>${esc(c.tolerancia_calor)}</strong></div>
+    <div class="fila-dato"><span>Tolerancia al calor</span><strong>${esc(c.tolerancia_calor)}</strong></div></div>
     <h3 class="sub">En cada sistema</h3>
-    ${RF_DATA.tecnicas.map(t => {
+    <div class="grupo">${RF_DATA.tecnicas.map(t => {
       const v = c.compat[t.id];
       const etiqueta = v === 1 ? "óptima" : v === 0.5 ? "con condiciones" : "no";
       return `<div class="fila-dato"><span>${icon(t.ic, 16)} ${esc(t.nombre)}${t.id === ganadora ? ' <span class="chip">tu sistema</span>' : ""}</span>
         <strong class="${v === 1 ? "ok" : v === 0.5 ? "dorado" : "fuera"}">${etiqueta}</strong></div>`;
-    }).join("")}
+    }).join("")}</div>
     <div class="info-card">${icon("sun", 16)} <strong>En el sureste:</strong> ${esc(c.sureste)}</div>
-    <button class="btn primario" data-act="agregar-cultivo" data-id="${c.id}">Agregar a mi plan</button>
+    <div class="spacer"></div>
+    ${acciones(`<button class="btn primario" data-act="agregar-cultivo" data-id="${c.id}">Agregar a mi plan</button>`)}
     <button class="btn fantasma" data-go="#/v17">Volver a cultivos</button>`;
 }
 
@@ -521,7 +570,7 @@ function v17() {
 
   return `${flujoHeader("Cultivos", "#/v7")}
     <p>Qué sembrar en Mérida según la temporada y tu sistema. Los datos son ilustrativos: el catálogo validado se confirma con fuente técnica.</p>
-    <div class="chip-fila">
+    <div class="chip-fila desliza">
       ${FILTROS.map(f => `<button class="btn chip-btn ${filtro === f.id ? "seleccionado" : ""}"
         data-act="filtro" data-id="${f.id}">${esc(f.texto)}</button>`).join("")}
     </div>
@@ -546,8 +595,8 @@ function v17() {
 /* ---------- V7. Hoy (Prototipo) ---------- */
 function v7() {
   if (S.demo === "nuevo") {
-    return `<div class="center empty-state" style="padding-top:34px">
-      ${logoPlant(100)}
+    return `<div class="center empty-state">
+      <div class="hero-logo">${logoPlant(100)}</div>
       <h2 class="titulo">Aún no tienes cultivo activo</h2>
       <p class="subtitle">En 5 minutos diseñamos tu sistema según tu espacio, tu luz y tu agua.</p>
       <button class="btn primario mt24" data-go="#/v2">Empezar con el diseño guiado</button>
@@ -566,6 +615,9 @@ function v7() {
     ${S.offline ? `<div class="error-card" role="alert">${icon("wifi-off", 17)} Estás sin conexión. La aplicación sigue abierta y puedes medir y diagnosticar; la persistencia local se activa en el siguiente hito del prototipo.</div>` : ""}
     ${done ? `<div class="info-card">${icon("sparkles", 17)} <strong>¡Todo listo por hoy!</strong> Tu lechuga te lo agradece. Mañana: revisar nivel de agua otra vez.</div>` : ""}
     <h3 class="sub">Tareas de hoy (${S.tareas.filter(t => t.hecha).length}/${S.tareas.length})</h3>
+    <div class="avance">${barraProgreso(Math.round((S.tareas.filter(t => t.hecha).length / Math.max(1, S.tareas.length)) * 100),
+      ` role="progressbar" aria-label="Tareas completadas" aria-valuenow="${S.tareas.filter(t => t.hecha).length}" aria-valuemax="${S.tareas.length}"`)}
+      <span class="small muted">${pendientes ? `${pendientes} pendiente${pendientes > 1 ? "s" : ""}` : "completo"}</span></div>
     ${S.tareas.map(t => `<div class="tarea ${t.hecha ? "hecha" : ""}">
       <input type="checkbox" id="${t.id}" ${t.hecha ? "checked" : ""} data-act="toggle-tarea" data-id="${t.id}" aria-label="${esc(t.texto)}">
       <span class="tic">${icon(t.ic, 18)}</span>
@@ -587,7 +639,7 @@ function v7() {
 /* ---------- V8. Mi cultivo (Prototipo) ---------- */
 function v8() {
   if (S.demo === "nuevo") {
-    return `<div class="center empty-state" style="padding-top:34px">${logoPlant(100)}
+    return `<div class="center empty-state"><div class="hero-logo">${logoPlant(100)}</div>
       <h2 class="titulo">Sin cultivo todavía</h2>
       <p class="subtitle">Cuando completes el diseño guiado, aquí verás tu sistema y su historial.</p>
       <button class="btn primario mt24" data-go="#/v2">Crear mi primer cultivo</button></div>`;
@@ -596,8 +648,8 @@ function v8() {
   const sPh = semPh(m.ph), sT = semTemp(m.tempSol);
   return `${flujoHeader("Mi cultivo", "#/v7")}
     <div class="card verde-oscuro">
-      <div class="card-titulo" style="color:#fff">${icon("leaf", 19)} ${esc(d.nombre)}</div>
-      <p class="small" style="color:#C9D3C4">${esc(d.sistema)} · ${esc(d.espacio)} · Día ${d.dia} de ~${d.cicloTotal}</p>
+      <div class="card-titulo">${icon("leaf", 19)} ${esc(d.nombre)}</div>
+      <p class="small">${esc(d.sistema)} · ${esc(d.espacio)} · Día ${d.dia} de ~${d.cicloTotal}</p>
       <div class="timeline" style="margin-bottom:0">
         <div class="punto hecho"><span class="circ">${icon("check", 15)}</span>Siembra</div><div class="linea llena"></div>
         <div class="punto actual"><span class="circ">${icon("sprout", 15)}</span>Crecim.</div><div class="linea"></div>
@@ -611,13 +663,13 @@ function v8() {
       ${S.mediciones.length === 1 ? '<p class="small muted">Primera medición: el historial se construye midiendo cada 2–3 días.</p>' : ""}
     </div>
     <h3 class="sub">Historial</h3>
-    ${S.mediciones.length ? grafiaMediciones() : `<p class="muted">Aún no hay mediciones registradas.</p>`}
+    <div class="card plana">${S.mediciones.length ? grafiaMediciones() : `<p class="muted">Aún no hay mediciones registradas.</p>`}</div>
+    <button class="btn fantasma" data-act="nuevo-cultivo">Nuevo cultivo</button>
     <div class="spacer"></div>
-    <div class="btn-fila">
+    ${acciones(`<div class="btn-fila">
       <button class="btn secundario" data-go="#/v10">Registrar medición</button>
       <button class="btn primario" data-act="cosecha">Registrar cosecha</button>
-    </div>
-    <button class="btn fantasma" data-go="#/v3">Nuevo cultivo</button>`;
+    </div>`)}`;
 }
 
 /* ---------- V9. Plan de cuidado (Prototipo) ---------- */
@@ -689,18 +741,18 @@ function v11() {
     ][0];
     const atras = paso === 1 ? "#/v7" : null;
     return `${flujoHeader("Diagnóstico por síntomas", atras, `Pregunta ${paso} de 3`, paso === 1 ? null : "dx-back")}
-      <div class="progress"><div style="width:${paso * 33}%"></div></div>
+      ${barraProgreso(paso * 33)}
       <h3 class="sub">${titulo}</h3>
       ${opciones.map(o => `<button class="opcion ${dx[key] === o.id ? "seleccionado" : ""}" data-act="dx" data-key="${key}" data-id="${o.id}">
         <span class="emoji">${o.swatch ? `<span class="swatch" style="background:${o.swatch}"></span>` : icon(o.ic || "info", 24)}</span><span class="txt"><strong>${o.texto}</strong></span></button>`).join("")}
       <div class="spacer"></div>
-      ${!dx[key] ? `<p class="small muted">Elige una opción para continuar.</p>` : ""}
+      ${acciones(`${!dx[key] ? `<p class="small muted">Elige una opción para continuar.</p>` : ""}
       <button class="btn primario ${dx[key] ? "" : "deshabilitado"}" ${dx[key] ? `data-act="dx-next"` : "disabled"}>
-        ${paso === 3 ? "Ver posible causa" : "Siguiente"}</button>`;
+        ${paso === 3 ? "Ver posible causa" : "Siguiente"}</button>`)}`;
   }
   /* Resultado */
   const ctx = {
-    agua: { zonaId: S.agua.zona, durezaCustom: S.agua.modo === "tiras" ? gradoDureza(S.agua.dureza) : null,
+    agua: { zonaId: S.agua.zona, durezaCustom: usaTiras(S.agua) ? gradoDureza(S.agua.dureza) : null,
             fuente: S.agua.fuente, tratamiento: S.agua.tratamiento },
     ph: S.ultimaMedicion.ph, tempSol: S.ultimaMedicion.tempSol
   };
@@ -729,12 +781,13 @@ function v11() {
     ${r.extra ? `<div class="warn-card">${esc(r.extra)}</div>` : ""}
     ${r.seguridad ? `<div class="warn-card">${icon("shield", 16)} <strong>${esc(r.seguridad)}</strong></div>` : ""}
     <div class="info-card">${icon("shield", 16)} <strong>Verifica antes de aplicar cambios grandes.</strong> ${esc(r.aviso)}</div>
-    <div class="btn-fila">
+    <button class="btn fantasma" data-go="#/v12">${icon("camera", 17)} Probar con foto (función planificada)</button>
+    <button class="btn fantasma" data-act="dx-reset">${icon("refresh", 16)} Hacer otro diagnóstico</button>
+    <div class="spacer"></div>
+    ${acciones(`<div class="btn-fila">
       <button class="btn primario" data-act="dx-a-plan">Agregar al plan</button>
       <button class="btn contorno" data-go="#/v9">Ver guía</button>
-    </div>
-    <button class="btn fantasma" data-go="#/v12">${icon("camera", 17)} Probar con foto (función planificada)</button>
-    <button class="btn fantasma" data-act="dx-reset">${icon("refresh", 16)} Hacer otro diagnóstico</button>`;
+    </div>`)}`;
 }
 function buscarDiag(donde, como) {
   /* Compatibilidad: el motor (js/motor.js) es la fuente; esto solo queda
@@ -747,23 +800,26 @@ function buscarDiag(donde, como) {
 function v12(fase = "cam") {
   const base = `${flujoHeader("Diagnóstico por foto", "#/v11")}${maquetaBanner("Diagnóstico por foto")}`;
   if (fase === "cam") return `${base}
-    <div class="cam">
+    <div class="cam" id="cam">
+      <video id="cam-video" playsinline muted autoplay aria-hidden="true"></video>
       <div class="marco">${icon("leaf", 40)}</div>
-      <p class="guia">Toma la hoja con luz natural, sin sombra de tu mano</p>
+      <p class="guia" id="cam-guia">Toma la hoja con luz natural, sin sombra de tu mano</p>
       <button class="disparo" data-act="foto-tomar" aria-label="Tomar foto"></button>
     </div>
-    <button class="btn contorno" data-act="foto-borrosa">Simular foto borrosa</button>`;
+    <label class="btn contorno" for="foto-archivo">${icon("camera", 18)} Subir una foto</label>
+    <input type="file" id="foto-archivo" accept="image/*" hidden>
+    <button class="btn fantasma" data-act="foto-borrosa">Simular foto borrosa</button>`;
   if (fase === "borrosa") return `${base}
     <div class="cam"><div class="marco" style="filter:blur(5px)">${icon("leaf", 40)}</div>
       <p class="guia">La foto salió borrosa y no podemos analizarla bien.</p>
-      <button class="disparo" data-act="foto-tomar" aria-label="Intentar de nuevo"></button></div>
+      <button class="disparo" data-go="#/v12" aria-label="Intentar de nuevo"></button></div>
     <div class="warn-card">Consejo: apoya el codo o usa el temporizador; con la mano temblando salen borrosas.</div>
-    <button class="btn primario" data-act="foto-tomar">Intentar de nuevo</button>`;
+    <button class="btn primario" data-go="#/v12">Intentar de nuevo</button>`;
   /* resultado */
   const f = RF_DATA.diagFoto;
   return `${base}
     <div class="cam" style="aspect-ratio:16/10;max-height:200px">
-      <div class="photo-thumb">${icon("leaf", 44)}</div>
+      ${S.foto ? `<img class="foto-tomada" src="${S.foto}" alt="Tu foto de la hoja">` : `<div class="photo-thumb">${icon("leaf", 44)}</div>`}
       <p class="guia">Hoja analizada ${icon("check", 15)}</p>
     </div>
     <div class="card destacada">
@@ -778,6 +834,43 @@ function v12(fase = "cam") {
       <button class="btn primario" data-go="#/v7">Agregar al plan</button>
       <button class="btn contorno" data-go="#/v11">Mejorar con síntomas</button>
     </div>`;
+}
+
+/* Cámara real para la demostración del diagnóstico por foto (el análisis sigue simulado) */
+let flujoCamara = null;
+function detenerCamara() {
+  if (flujoCamara) { flujoCamara.getTracks().forEach(t => t.stop()); flujoCamara = null; }
+}
+async function iniciarCamara() {
+  const video = document.getElementById("cam-video"), cam = document.getElementById("cam");
+  const guia = document.getElementById("cam-guia");
+  if (!video || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    if (guia) guia.textContent = "Tu navegador no deja abrir la cámara aquí: sube una foto o toca el botón para simular.";
+    return;
+  }
+  try {
+    const flujo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+    if (!document.body.contains(video)) { flujo.getTracks().forEach(t => t.stop()); return; }  // ya cambió de pantalla
+    detenerCamara(); flujoCamara = flujo;
+    video.srcObject = flujo;
+    cam.classList.add("en-vivo");
+    if (guia) guia.textContent = "Centra la hoja en el recuadro y toca el botón";
+  } catch {
+    if (guia) guia.textContent = "No pudimos abrir la cámara (permiso denegado o sin cámara): sube una foto o toca el botón para simular.";
+  }
+}
+function analizarFoto() {
+  detenerCamara();
+  const cam = document.querySelector(".cam");
+  if (cam) {
+    cam.classList.remove("en-vivo");
+    cam.classList.add("analizando");
+    cam.innerHTML = S.foto
+      ? `<img class="foto-tomada" src="${S.foto}" alt="Tu foto de la hoja"><div class="escaneo"></div>
+         <p class="guia guia-analisis">${icon("search", 16)} Analizando la foto…</p>`
+      : `<div class="marco analyzing">${icon("search", 40)}</div><p class="guia">Analizando la foto…</p>`;
+  }
+  setTimeout(() => { if (location.hash.startsWith("#/v12")) go("#/v12/resultado"); }, S.foto ? 2200 : 1200);
 }
 
 /* ---------- V13. Impacto (Maqueta) ---------- */
@@ -811,7 +904,7 @@ function v14() {
         <span class="chip">$0</span></div>
       <div class="col premium"><h3 class="sub" style="margin-top:0">Premium</h3>
         <ul><li>Diagnósticos con foto ilimitados</li><li>Métricas de impacto detalladas</li><li>Planes por temporada</li></ul>
-        <span class="chip dorado">$ [COMPLETAR]</span></div>
+        <span class="chip dorado">Precio por definir</span></div>
     </div>
     <div class="warn-card">El precio se definirá con la disposición a pagar medida en la encuesta del proyecto.</div>
     <button class="btn fantasma" data-go="#/v15">Volver a Perfil</button>`;
@@ -825,17 +918,17 @@ function v15() {
       <div class="mt8"><span class="chip">Plan ${esc(RF_DATA.usuario.plan)}</span> <a class="chip dorado" href="#/v14" style="text-decoration:none">Ver planes</a></div>
     </div>
     <h3 class="sub">Zona y agua (editable)</h3>
-    <div class="fila-dato"><span>Zona</span><strong>${esc(RF_DATA.usuario.zona)}</strong></div>
-    <div class="fila-dato"><span>Dureza</span><strong>${esc(RF_DATA.aguaPerfil.dureza)} · pH típico ${RF_DATA.aguaPerfil.phTipico}</strong></div>
+    <div class="grupo"><div class="fila-dato"><span>Zona</span><strong>${esc(RF_DATA.usuario.zona)}</strong></div>
+    <div class="fila-dato"><span>Dureza</span><strong>${esc(RF_DATA.aguaPerfil.dureza)} · pH típico ${RF_DATA.aguaPerfil.phTipico}</strong></div></div>
     <button class="btn chip-btn mt8" data-go="#/v2">Cambiar perfil de agua</button>
     <h3 class="sub">Notificaciones</h3>
-    <div class="fila-dato"><span>Tareas diarias (7:30)</span><button class="btn chip-btn seleccionado" data-act="toggle-switch">Activadas</button></div>
-    <div class="fila-dato"><span>Alerta de calor alto</span><button class="btn chip-btn seleccionado" data-act="toggle-switch">Activadas</button></div>
+    <div class="grupo"><div class="fila-dato"><span>Tareas diarias (7:30)</span><button class="btn chip-btn seleccionado" data-act="toggle-switch">Activadas</button></div>
+    <div class="fila-dato"><span>Alerta de calor alto</span><button class="btn chip-btn seleccionado" data-act="toggle-switch">Activadas</button></div></div>
     <h3 class="sub">Demo del prototipo</h3>
-    <div class="fila-dato"><span>Ver como usuario nuevo (estado vacío)</span>
-      <button class="btn chip-btn" data-act="demo-nuevo">${S.demo === "nuevo" ? "✓" : ""}</button></div>
+    <div class="grupo"><div class="fila-dato"><span>Ver como usuario nuevo (estado vacío)</span>
+      <button class="btn chip-btn ${S.demo === "nuevo" ? "seleccionado" : ""}" data-act="demo-nuevo">${S.demo === "nuevo" ? "Activado" : "Activar"}</button></div>
     <div class="fila-dato"><span>Simular sin conexión</span>
-      <button class="btn chip-btn ${S.offline ? "seleccionado" : ""}" data-act="toggle-offline">${S.offline ? "Activada" : "Desactivada"}</button></div>
+      <button class="btn chip-btn ${S.offline ? "seleccionado" : ""}" data-act="toggle-offline">${S.offline ? "Activada" : "Desactivada"}</button></div></div>
     <h3 class="sub">Privacidad</h3>
     <p class="small muted">Tus datos de cultivo y agua se usan solo para tus recomendaciones. Puedes borrar tu cuenta cuando quieras.</p>
     <button class="btn contorno mt16" data-go="#/v1">Cerrar sesión</button>`;
@@ -852,14 +945,51 @@ const RUTAS = {
   v12: p => v12(p[0] || "cam")
 };
 
+/* Transiciones: solo se anima cuando cambia la vista (ruta o paso de un flujo),
+   no cuando se re-pinta la misma vista al elegir una opción. */
+let vistaPrevia = null, eraPestana = false, direccion = null;
+/* Historial propio de pantallas: «‹» regresa a la pantalla de la que viniste */
+const pila = [];
+const baseRuta = h => (h || "").split("/").slice(0, 2).join("/");
+function registrarRuta(h) {
+  const tope = pila[pila.length - 1];
+  if (tope === h) return;
+  if (pila[pila.length - 2] === h) { pila.pop(); return; }          // regreso
+  if (tope && baseRuta(tope) === baseRuta(h)) { pila[pila.length - 1] = h; return; }  // misma vista, otra subruta
+  pila.push(h);
+  if (pila.length > 40) pila.shift();
+}
+function claveVista(nombre) {
+  return location.hash + (nombre === "v3" ? `|${S.w.modo}|${S.w.paso}` : "") + (nombre === "v11" ? `|${S.dx.paso}` : "")
+    + (nombre === "v7" || nombre === "v8" ? `|${S.demo}` : "") + (nombre === "v1" ? `|${S.showForm}` : "")
+    + (nombre === "v2" ? `|${S.agua.paso}` : "");
+}
 function render() {
   const parts = (location.hash || "#/v1").replace("#/", "").split("/");
   const nombre = parts[0] || "v1";
   const fn = RUTAS[nombre] || v1;
+  registrarRuta(location.hash || "#/v1");
+  detenerCamara();
+  // al entrar a V2 se empieza por la primera pantalla; al volver desde el diseño guiado, por la última
+  if (nombre === "v2" && !(vistaPrevia || "").startsWith("#/v2"))
+    S.agua.paso = (vistaPrevia || "").startsWith("#/v3") && aguaLista(S.agua) ? 4 : 1;
   const html = fn(parts.slice(1));
   const conNav = TAB_HASHES.includes("#/" + nombre);
+  const clave = claveVista(nombre);
+  const cambio = clave !== vistaPrevia;
   $screen.innerHTML = html;
   $screen.classList.toggle("no-nav", !conNav);
+  if (cambio) {
+    $screen.classList.remove("anim", "atras", "tab");
+    void $screen.offsetWidth;                       // reinicia la animación
+    $screen.classList.add("anim");
+    if (direccion === "atras") $screen.classList.add("atras");
+    else if (conNav && eraPestana && !direccion) $screen.classList.add("tab");
+  } else {
+    $screen.classList.remove("anim", "atras", "tab");
+  }
+  $nav.classList.toggle("cambio", cambio);
+  vistaPrevia = clave; eraPestana = conNav; direccion = null;
   $nav.hidden = !conNav;
   $offline.hidden = !S.offline && navigator.onLine;
   if (conNav) {
@@ -868,8 +998,9 @@ function render() {
       <span class="ico" aria-hidden="true">${icon(t.ic, 21)}</span><span>${t.txt}</span>
       ${t.maqueta ? '<span class="mini-tag">maqueta</span>' : ""}</a>`).join("");
   }
-  // restaurar foco/scrollo
-  $screen.scrollTop = 0;
+  if (nombre === "v12" && (parts[1] || "cam") === "cam") { S.foto = null; iniciarCamara(); }
+  // al cambiar de vista se vuelve arriba; al re-pintar la misma se conserva el scroll
+  if (cambio) { $screen.scrollTop = 0; window.scrollTo(0, 0); $screen.classList.remove("desplazada"); }
 }
 
 /* ============================================================
@@ -878,8 +1009,11 @@ function render() {
 const ACCIONES = {
   "crear-cuenta": () => {
     S.showForm = true; S.loginError = null; render();
-    document.getElementById("email").focus();
+    // el foco espera a que termine la animación de entrada
+    setTimeout(() => { const e = document.getElementById("email"); if (e) e.focus({ preventScroll: true }); }, 520);
   },
+  "nuevo-cultivo": () => { S.w.modo = null; S.w.paso = 1; go("#/v3"); },
+  "cerrar-form": () => { S.showForm = false; S.loginError = null; render(); },
   "ver-daniela": () => { S.demo = "activo"; go("#/v7"); },
   "registrarse": () => {
     const email = document.getElementById("email").value.trim();
@@ -893,14 +1027,16 @@ const ACCIONES = {
     render();
   },
   "privacidad": () => toast("Avísalo: tus datos solo se usan para tus recomendaciones (demo)."),
-  "modo-zona": () => { S.agua.modo = S.agua.modo === "zona" ? null : "zona"; render(); },
-  "modo-tiras": () => { S.agua.modo = S.agua.modo === "tiras" ? null : "tiras"; S.agua.error = null; render(); },
+  "modo-zona": () => { S.agua.modo = "zona"; S.agua.origen = "zona"; render(); },
+  "modo-tiras": () => { S.agua.modo = "tiras"; S.agua.origen = "tiras"; S.agua.error = null; render(); },
+  "agua-next": () => { S.agua.paso = Math.min(4, (S.agua.paso || 1) + 1); render(); },
+  "agua-back": () => { S.agua.paso = Math.max(1, (S.agua.paso || 1) - 1); S.agua.error = null; render(); },
   "guardar-tiras": () => {
     const ph = parseFloat(document.getElementById("f-ph").value);
     const du = parseFloat(document.getElementById("f-dureza").value);
     if (isNaN(ph) || ph < 0 || ph > 14) { S.agua.error = "El pH debe estar entre 0 y 14. Revisa la tira: si no cambia de color, mide con agua del grifo directo."; }
     else if (isNaN(du) || du < 0 || du > 800) { S.agua.error = "La dureza debe estar entre 0 y 800 ppm. Si no tienes tiras de dureza, usa la opción de zona."; }
-    else { S.agua.modo = "listo"; S.agua.ph = ph; S.agua.dureza = du; S.agua.error = null; }
+    else { S.agua.modo = "listo"; S.agua.origen = "tiras"; S.agua.ph = ph; S.agua.dureza = du; S.agua.error = null; S.agua.paso = 3; }
     render();
   },
   "guardar-zona": () => { S.agua.modo = "listo"; render(); },
@@ -967,10 +1103,20 @@ const ACCIONES = {
     S.tareas.unshift({ id: "dx" + Date.now(), ic: "flask", texto: "Bajar pH a 6.0 y medir en 30 min", tipo: "agua", hecha: false, accion: "medicion" });
     toast("Agregado a las tareas de Hoy"); go("#/v7");
   },
-  "foto-tomar": () => {
-    const cam = document.querySelector(".cam");
-    cam.innerHTML = `<div class="marco analyzing">${icon("search", 40)}</div><p class="guia">Analizando la foto…</p>`;
-    setTimeout(() => go("#/v12/resultado"), 1200);
+  "foto-tomar": async () => {
+    // si la cámara está encendida, se captura el cuadro real; si no, se simula como antes
+    const video = document.getElementById("cam-video");
+    // la cámara puede estar arrancando (permiso recién aceptado): se espera hasta 1.5 s a que dé imagen
+    if (video && flujoCamara && !video.videoWidth)
+      await new Promise(r => { video.addEventListener("loadeddata", r, { once: true }); setTimeout(r, 1500); });
+    if (video && video.videoWidth) {
+      const c = document.createElement("canvas");
+      const lado = Math.min(720, video.videoWidth);
+      c.width = lado; c.height = Math.round(lado * video.videoHeight / video.videoWidth);
+      c.getContext("2d").drawImage(video, 0, 0, c.width, c.height);
+      S.foto = c.toDataURL("image/jpeg", 0.85);
+    }
+    analizarFoto();
   },
   "foto-borrosa": () => go("#/v12/borrosa"),
   "plan-hecha": () => { toast("Tarea marcada como hecha"); go("#/v7"); },
@@ -987,13 +1133,31 @@ const ACCIONES = {
   "toggle-offline": () => { S.offline = !S.offline; render(); }
 };
 
+const esAtras = el => el.classList.contains("back") || ["w-back", "dx-back", "agua-back"].includes(el.dataset.act)
+  || /^(Volver|Atrás)/.test((el.textContent || "").trim());
 document.addEventListener("click", e => {
   const nav = e.target.closest("[data-go]");
-  if (nav) { e.preventDefault(); go(nav.dataset.go); return; }
+  if (nav) {
+    e.preventDefault(); direccion = esAtras(nav) ? "atras" : "adelante";
+    // la flecha de regreso vuelve a la pantalla anterior real; si no hay, al destino por defecto
+    const destino = nav.classList.contains("back") && pila.length > 1 ? pila[pila.length - 2] : nav.dataset.go;
+    go(destino); return;
+  }
   const act = e.target.closest("[data-act]");
   if (act && ACCIONES[act.dataset.act]) {
     e.preventDefault();
-    ACCIONES[act.dataset.act](act);
+    if (esAtras(act)) direccion = "atras";
+    const { act: nombre, id } = act.dataset, clave = vistaPrevia;
+    ACCIONES[nombre](act);
+    // si la vista se re-pintó, devuelve el foco al mismo control y marca el cambio
+    if (!document.body.contains(act) && vistaPrevia === clave) {
+      const nuevo = document.querySelector(`[data-act="${nombre}"]${id ? `[data-id="${id}"]` : ""}`);
+      if (nuevo) {
+        nuevo.classList.add("recien");
+        // solo si la acción no movió el foco a otro campo (p. ej., el correo al crear cuenta)
+        if (!document.activeElement || document.activeElement === document.body) nuevo.focus({ preventScroll: true });
+      }
+    }
   }
 });
 /* Capturas de inputs que viven entre renders */
@@ -1004,6 +1168,8 @@ function refrescarBotonPaso1() {
   const ok = !!S.w.lugar && parseFloat(S.w.area) > 0;
   btn.disabled = !ok;
   btn.classList.toggle("deshabilitado", !ok);
+  const aviso = document.querySelector(".acciones [role=status]");
+  if (aviso) aviso.hidden = ok;
 }
 document.addEventListener("input", e => {
   if (e.target.id === "f-area") { S.w.area = e.target.value; refrescarBotonPaso1(); }
@@ -1017,13 +1183,50 @@ document.addEventListener("input", e => {
   if (e.target.id === "f-ec") S.agua.ec = e.target.value;
 });
 document.addEventListener("change", e => {
+  if (e.target.id === "foto-archivo" && e.target.files && e.target.files[0]) {
+    const lector = new FileReader();
+    lector.onload = () => { S.foto = lector.result; analizarFoto(); };
+    lector.readAsDataURL(e.target.files[0]);
+  }
   if (e.target.id === "sel-zona") { S.agua.zona = e.target.value || null; render(); }
   if (e.target.id === "f-tarde") S.w.tarde = e.target.checked;
   if (e.target.id === "f-reciclado") S.w.reciclado = e.target.checked;
 });
 window.addEventListener("hashchange", render);
+/* sombra del encabezado solo cuando hay contenido debajo de él */
+function marcarScroll() { $screen.classList.toggle("desplazada", ($screen.scrollTop || window.scrollY) > 4); }
+$screen.addEventListener("scroll", marcarScroll, { passive: true });
+window.addEventListener("scroll", marcarScroll, { passive: true });
 window.addEventListener("offline", () => { $offline.hidden = false; });
 window.addEventListener("online", () => { if (!S.offline) $offline.hidden = true; });
+
+/* Marco de escritorio: iconos de la barra de estado y panel de presentación */
+const $status = document.getElementById("status-icons");
+if ($status) $status.innerHTML = `<svg width="18" height="12" viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1" fill="currentColor"/><rect x="5" y="5" width="3" height="7" rx="1" fill="currentColor"/><rect x="10" y="2.5" width="3" height="9.5" rx="1" fill="currentColor"/><rect x="15" y="0" width="3" height="12" rx="1" fill="currentColor"/></svg>
+  <svg width="26" height="12" viewBox="0 0 26 12" aria-hidden="true"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="17" height="8" rx="1.6" fill="currentColor"/><rect x="23.5" y="4" width="1.8" height="4" rx=".9" fill="currentColor" opacity=".5"/></svg>`;
+const $desk = document.getElementById("desk-info");
+if ($desk) $desk.innerHTML = `<div class="hero-logo">${logoPlant(84)}</div>
+  <h1>Raíz Fresca</h1>
+  <p class="lema">Cultiva en casa, sin ser experto.</p>
+  <ul>
+    <li><span class="pv-ic">${icon("droplet", 18)}</span> Recomendaciones según el agua de tu zona</li>
+    <li><span class="pv-ic">${icon("sun", 18)}</span> Tareas ajustadas al calor del sureste</li>
+    <li><span class="pv-ic">${icon("wifi-off", 18)}</span> Funciona sin sensores y sin conexión</li>
+  </ul>
+  <p class="nota">Prototipo navegable con datos ilustrativos. Pensado para el teléfono: aquí se muestra dentro de un marco.</p>`;
+
+/* El marco de escritorio escala completo (misma proporción) para caber en cualquier monitor */
+function ajustarMarco() {
+  const raiz = document.documentElement;
+  if (!raiz || !window.matchMedia) return;
+  if (!window.matchMedia("(min-width: 760px) and (min-height: 480px)").matches) { raiz.style.removeProperty("--escala"); return; }
+  const conPanel = window.innerWidth >= 1100;
+  const porAlto = (window.innerHeight - 84) / (844 + 24);                      // 24 = bisel
+  const porAncho = (window.innerWidth - (conPanel ? 320 + 140 : 0) - 64) / (390 + 24);
+  raiz.style.setProperty("--escala", Math.max(0.55, Math.min(1.15, porAlto, porAncho)).toFixed(3));
+}
+ajustarMarco();
+window.addEventListener("resize", ajustarMarco);
 
 /* Iniciar en el flujo A (primer uso) */
 if (!location.hash) location.hash = "#/v1";
