@@ -24,8 +24,12 @@ cuerpo = cuerpo.replace(
     .replace(/&quot;/g, '"').replace(/&#39;/g, "'")}</div>`
 );
 
+/* Las capturas se incrustan para que el HTML funcione igual en build/ y publicado. */
+cuerpo = cuerpo.replace(/<img src="(docs\/capturas\/[^"]+\.(jpg|png))"/g, (_, ruta, ext) =>
+  `<img src="data:image/${ext === "jpg" ? "jpeg" : "png"};base64,${readFileSync(join(raiz, ruta)).toString("base64")}"`);
+
 /* Los marcadores pendientes del equipo se ven a propósito en el PDF de trabajo. */
-cuerpo = cuerpo.replace(/\[PENDIENTE[^]\n]*\]/g, m => `<span class="pendiente">${m}</span>`);
+cuerpo = cuerpo.replace(/\[PENDIENTE[^\]\n]*\]/g, m => `<span class="pendiente">${m}</span>`);
 
 const plantilla = `<!DOCTYPE html>
 <html lang="es">
@@ -38,33 +42,34 @@ const plantilla = `<!DOCTYPE html>
   mermaid.initialize({ startOnLoad: true, theme: "neutral", flowchart: { curve: "basis" } });
 </script>
 <style>
-  @page { size: A4; margin: 20mm 17mm 18mm; }
+  @page { size: A4; margin: 16mm 15mm 16mm; }
   :root {
     --verde-oscuro: #1F2A1E; --verde: #2F6B40; --beige: #EBE2CF;
     --crema: #F6F1E7; --texto: #26301F; --texto-suave: #5C6657; --fuera: #B3402E;
   }
   * { box-sizing: border-box; }
   body {
-    font: 11pt/1.55 "Charter", "Georgia", serif; color: var(--texto);
+    font: 10.5pt/1.42 "Charter", "Georgia", serif; color: var(--texto);
     background: #fff; margin: 0; max-width: 20cm; margin-inline: auto; padding: 0 4mm;
     hyphens: auto; text-align: justify;
   }
   h1, h2, h3, h4 { font-family: "Space Grotesk", "Helvetica Neue", Arial, sans-serif; color: var(--verde-oscuro); text-align: left; line-height: 1.2; }
   h1 { font-size: 21pt; margin: 0 0 2mm; }
   h2 { font-size: 15pt; margin: 9mm 0 3mm; padding-bottom: 1.5mm; border-bottom: 1.5px solid var(--verde); break-after: avoid; }
-  h3 { font-size: 12.5pt; margin: 6mm 0 2mm; color: var(--verde); break-after: avoid; }
-  h4 { font-size: 11pt; margin: 4mm 0 1.5mm; break-after: avoid; }
+  h3 { font-size: 12pt; margin: 4mm 0 1.5mm; color: var(--verde); break-after: avoid; }
+  h4 { font-size: 10.5pt; margin: 3mm 0 1mm; break-after: avoid; }
   p, li { orphans: 3; widows: 3; }
+  p { margin: 0 0 2.2mm; } ul, ol { margin: 1.5mm 0 2.5mm; padding-left: 6mm; }
   a { color: var(--verde); text-decoration: none; border-bottom: 0.5px solid currentColor; }
   code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 9.2pt; background: var(--crema); padding: 0 1.5px; border-radius: 3px; }
-  table { width: 100%; border-collapse: collapse; margin: 3mm 0 5mm; font-size: 9.4pt; font-family: "Inter", "Helvetica Neue", Arial, sans-serif; break-inside: auto; }
+  table { width: 100%; border-collapse: collapse; margin: 2mm 0 3.5mm; font-size: 9pt; font-family: "Inter", "Helvetica Neue", Arial, sans-serif; break-inside: auto; }
   caption { caption-side: top; text-align: left; font-size: 9pt; color: var(--texto-suave); padding-bottom: 1mm; }
-  th, td { border: 1px solid #d8d2c2; padding: 1.6mm 2mm; text-align: left; vertical-align: top; }
+  th, td { border: 1px solid #d8d2c2; padding: 1.2mm 1.8mm; text-align: left; vertical-align: top; }
   th { background: var(--beige); font-weight: 600; }
   tr { break-inside: avoid; }
   tbody tr:nth-child(even) td { background: #FBF9F4; }
   blockquote { margin: 3mm 0; padding: 2.5mm 4mm; background: var(--crema); border-left: 3px solid var(--verde); }
-  hr { border: 0; border-top: 1px solid #ddd6c6; margin: 7mm 0; }
+  hr { border: 0; border-top: 1px solid #ddd6c6; margin: 5mm 0; }
   .mermaid { background: #fff; text-align: center; margin: 4mm 0; break-inside: avoid; font-family: "Inter", sans-serif; font-size: 9pt; }
   .pendiente { background: #FDECE8; color: var(--fuera); border: 1px dashed var(--fuera); padding: 0 3px; border-radius: 3px; font-weight: 600; }
   header.portada { text-align: center; padding: 10mm 0 6mm; border-bottom: 3px double var(--verde); margin-bottom: 6mm; }
@@ -76,6 +81,10 @@ const plantilla = `<!DOCTYPE html>
     a { border: 0; color: var(--texto); }
     .no-print { display: none; }
   }
+  p:has(+ .mermaid), p:has(+ table) { break-after: avoid; }
+  td img { width: 100%; border: 1px solid #d8d2c2; border-radius: 3mm; display: block; }
+  table:has(td img) thead { display: none; }
+  table:has(td img) td { text-align: center; font-size: 8.5pt; background: #fff !important; }
   .aviso { background: var(--crema); border: 1px solid var(--beige); padding: 3mm 4mm; font-size: 9.5pt; margin-bottom: 5mm; }
 </style>
 </head>
